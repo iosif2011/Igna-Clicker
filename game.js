@@ -2,6 +2,8 @@
   "use strict";
 
   const SAVE_KEY = "igna-tsoureki-clicker-save-v1";
+  const SAVE_BACKUP_KEY = `${SAVE_KEY}-backup`;
+  const SAVE_BACKUP_TIME_KEY = `${SAVE_KEY}-backup-time`;
   const icon = "assets/clicker/tsoureki.png";
   const buildings = [
     ["cursor", "Igna's Sword", 15, 0.1, "assets/wiki/ignas-sword.png", "A suspicious sword clicks the dough for you."],
@@ -119,7 +121,19 @@
   let page="bakery", filter="all", ticker;
   const safeNum = n => Number.isFinite(Number(n)) ? Math.max(0,Number(n)) : 0;
   const load = () => {
-    try { const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(!raw)return;
+    try {
+      let raw;
+      try { raw=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); }
+      catch (error) {
+        console.warn("Primary save is damaged; trying the recovery copy.", error);
+        try { raw=JSON.parse(localStorage.getItem(SAVE_BACKUP_KEY)||"null"); }
+        catch (backupError) { console.warn("Recovery save could not be read.", backupError); }
+      }
+      if(!raw){
+        try { raw=JSON.parse(localStorage.getItem(SAVE_BACKUP_KEY)||"null"); }
+        catch (error) { console.warn("Recovery save could not be read.", error); }
+      }
+      if(!raw)return;
       const s={...fresh(),...raw}; s.buildings={...fresh().buildings,...(raw.buildings||{})}; s.garden={...fresh().garden,...(raw.garden||{})};
       if(raw.bought && Array.isArray(raw.bought)) s.bought=raw.bought;
       // Migrate the first prototype's three upgrades.
@@ -135,7 +149,19 @@
       state=s;
     } catch(e) { console.warn("Save could not be read",e); }
   };
-  const save = () => { state.lastSaved=Date.now(); try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){notice("Could not save in this browser.");} $("save-time").textContent="Saved "+new Date(state.lastSaved).toLocaleTimeString(); };
+  const save = () => {
+    state.lastSaved=Date.now();
+    try {
+      const serialized=JSON.stringify(state);
+      localStorage.setItem(SAVE_KEY,serialized);
+      const backupAt=Number(localStorage.getItem(SAVE_BACKUP_TIME_KEY))||0;
+      if(Date.now()-backupAt>=60000){
+        try { localStorage.setItem(SAVE_BACKUP_KEY,serialized);localStorage.setItem(SAVE_BACKUP_TIME_KEY,String(Date.now())); }
+        catch(error) { console.warn("Recovery save could not be updated.",error); }
+      }
+    } catch(e) { notice("Could not save in this browser."); }
+    $("save-time").textContent="Saved "+new Date(state.lastSaved).toLocaleTimeString();
+  };
   function owned(id,s=state){return safeNum(s.buildings[id]);}
   function has(id,s=state){return s.bought.includes(id);}
   function getCpsFor(s){
@@ -352,7 +378,7 @@
   function earned(amount){state.money+=amount;state.totalBaked+=amount;state.runBaked+=amount;}
   function checkAchievements(){const unlocked=[];for(const a of achievements){if(state.achievements.includes(a.id))continue;if(a.progress(state)>=a.target){state.achievements.push(a.id);unlocked.push(a);}}if(unlocked.length){const names=unlocked.slice(0,3).map(a=>a.name).join(", ");notice(unlocked.length===1?`Achievement unlocked: ${names}`:`${unlocked.length} achievements unlocked: ${names}${unlocked.length>3?", and more":""}`);playSound("achievement");}}
   function animateClicker(kind="click"){const btn=$("clicker"),className=kind==="purchase"?"purchase-pulse":"is-pressed";btn.classList.remove("is-pressed","purchase-pulse");void btn.offsetWidth;btn.classList.add(className);clearTimeout(btn.animationTimer);btn.animationTimer=setTimeout(()=>btn.classList.remove(className),kind==="purchase"?780:190);}
-  function click(event){const gain=clickPower();earned(gain);state.clicks++;playSound("click");animateClicker();if(!state.reducedMotion)particle(event.clientX,event.clientY);checkAchievements();renderTop();renderUpgradeOrbit();}
+  function click(event){const gain=clickPower();earned(gain);state.clicks++;playSound("click");animateClicker();if(!state.reducedMotion)particle(event.clientX,event.clientY);checkAchievements();renderTop();renderUpgradeOrbit();save();}
   function particle(x,y){const stage=$("clicker-stage"),box=stage.getBoundingClientRect();for(let i=0;i<5;i++){const p=document.createElement("img");p.src=icon;p.className="crumb-particle";p.style.left=(x-box.left)+"px";p.style.top=(y-box.top)+"px";p.style.setProperty("--dx",`${(Math.random()-.5)*120}px`);p.style.setProperty("--dy",`${-35-Math.random()*90}px`);stage.appendChild(p);setTimeout(()=>p.remove(),850);}}
   function purchaseFeedback(){playSound("purchase");if(!state.reducedMotion)animateClicker("purchase");}
   function buyBuilding(id){const b=buildings.find(x=>x.id===id);if(!b)return;let n=state.buyMode==="max"?buyMax(b):Number(state.buyMode);if(!n||price(b,n)>state.money){notice("Not enough tsoureki.");return;}let cost=price(b,n);state.money-=cost;state.buildings[id]=owned(id)+n;purchaseFeedback();checkAchievements();render();save();}
@@ -363,7 +389,7 @@
   function harvest(plot){let seed=state.garden.plots[plot];if(!seed||Date.now()<seed.ready)return;let crop=crops.find(c=>c.id===seed.id);state.garden.plots[plot]=null;state.garden.harvests++;state.lifetimeHarvests=(state.lifetimeHarvests||0)+1;earned(Math.max(100,cps()*30));state.garden.bonus=Math.min(1.5,(state.garden.bonus||0)+crop.bonus);state.xisia+=1;playSound("purchase");checkAchievements();notice(`${crop.name} harvested · +1 Xisia`);render();save();}
   function marketTrade(gid,side){let g=marketGoods.find(x=>x.id===gid),p=state.marketPrices[gid]||g.base;state.holdings[gid]||=0;if(side==="buy"&&state.xisia>=p){state.xisia-=p;state.holdings[gid]++;}else if(side==="sell"&&state.holdings[gid]>0){state.holdings[gid]--;state.xisia+=p;}else return;playSound("purchase");state.marketTrades=(state.marketTrades||0)+1;checkAchievements();render();save();}
   function cast(id){let s=spells.find(x=>x.id===id);if(!s||state.xisia<s.cost)return;state.xisia-=s.cost;if(id==="bounty")earned(cps()*900);else if(id==="meteor")earned(cps()*1800);else if(id==="fortune"){earned(cps()*120);state.spellType=id;state.spellUntil=Date.now()+20000;}else if(id==="harvest"){for(const plot of state.garden.plots)if(plot)plot.ready=Date.now();}else{const seconds={rush:30,hand:30,glaze:45,mousia:90,xisia:20}[id]||30;state.spellType=id;state.spellUntil=Date.now()+seconds*1000;}playSound("purchase");state.spellsCast=(state.spellsCast||0)+1;checkAchievements();render();save();}
-  function switchPage(id){if(!menuNames[id])return;cancelTooltipDelay();hideTooltip();page=id;state.activePage=id;document.querySelectorAll(".page").forEach(el=>{const active=el.dataset.view===id;el.hidden=!active;el.classList.toggle("active",active);});document.querySelectorAll(".page-tabs a").forEach(el=>{const active=el.dataset.page===id;el.setAttribute("aria-selected",String(active));if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");});render();}
+  function switchPage(id){if(!menuNames[id])return;cancelTooltipDelay();hideTooltip();page=id;state.activePage=id;document.querySelectorAll(".page").forEach(el=>{const active=el.dataset.view===id;el.hidden=!active;el.classList.toggle("active",active);});document.querySelectorAll(".page-tabs a").forEach(el=>{const active=el.dataset.page===id;el.setAttribute("aria-selected",String(active));if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");});render();save();}
   function checkSpecial(){if(Date.now()>=state.eventAt){const el=$("special-event");el.hidden=false;state.eventAt=Date.now()+35000+Math.random()*55000;setTimeout(()=>{el.hidden=true;},12000);}}
   function collectSpecial(){if($("special-event").hidden)return;$("special-event").hidden=true;state.buffUntil=Date.now()+45000;earned(Math.max(13,cps()*13));notice("Golden Tsoureki! Production doubled for 45 seconds.");render();save();}
   function tick(){const now=Date.now();if(!state._tick)state._tick=now;let dt=Math.min(2,(now-state._tick)/1000);state._tick=now;let gain=cps()*dt;if(gain>0)earned(gain);state.marketTick-=dt;if(state.marketTick<=0){state.marketTick=60;for(const g of marketGoods)state.marketPrices[g.id]=Math.max(1,Math.round(g.base*(0.65+Math.random()*1.4)));}checkSpecial();checkAchievements();renderTop();if(page==="bakery")renderQuickBuy();else if(page==="market")renderMarket();else if(page==="garden")renderGarden();else if(page==="buildings")renderBuildings();else if(page==="upgrades")renderUpgrades();else if(page==="spellbook")renderSpells();else if(page==="achievements")renderAchievements();else if(page==="ascension")renderAscension();else if(page==="stats")renderStats();reconcileTooltipAfterRender();if(now-(state._autosave||0)>15000){state._autosave=now;save();}}
@@ -373,7 +399,7 @@
     const target=e.target.closest("button");if(!target)return;
     if(target.dataset.musicChoice){state.musicAsked=true;state.musicOn=target.dataset.musicChoice==="on";$("music-prompt").close();if(state.musicOn)startMusic(true);renderOptions();save();return;}
     if(target.dataset.explainPage){const id=target.dataset.explainPage;$("page-help-title").textContent=`${menuNames[id]} explained`;$("page-help-text").textContent=pageExplanations[id]||"This page is part of your bakery game.";const faq=$("page-help-faq");faq.replaceChildren();for(const [question,answer]of pageHelpQuestions[id]||[]){const details=document.createElement("details"),summary=document.createElement("summary"),paragraph=document.createElement("p");details.className="page-help-question";summary.textContent=question;paragraph.textContent=answer;details.append(summary,paragraph);faq.append(details);}$("page-help").showModal();playSound("menu");return;}
-    if(target.matches(".amount-button")){state.buyMode=target.dataset.amount;document.querySelectorAll(".amount-button").forEach(x=>x.classList.toggle("active",x===target));render();return;}
+    if(target.matches(".amount-button")){state.buyMode=target.dataset.amount;document.querySelectorAll(".amount-button").forEach(x=>x.classList.toggle("active",x===target));render();save();return;}
     if(target.matches(".upgrade-filter")){filter=target.dataset.filter;document.querySelectorAll(".upgrade-filter").forEach(x=>x.classList.toggle("active",x===target));renderUpgrades();return;}
     if(target.id==="clicker"){click(e);return;} if(target.id==="special-event"){collectSpecial();return;}
     if(target.dataset.buy)buyBuilding(target.dataset.buy);if(target.dataset.upgrade)buyUpgrade(target.dataset.upgrade);if(target.dataset.plant)plant(Number(target.dataset.plant),target.dataset.crop);if(target.dataset.harvest)harvest(Number(target.dataset.harvest));if(target.dataset.marketBuy)marketTrade(target.dataset.marketBuy,"buy");if(target.dataset.marketSell)marketTrade(target.dataset.marketSell,"sell");if(target.dataset.spell)cast(target.dataset.spell);
@@ -388,12 +414,14 @@
     if(target.id==="save-settings"){save();notice("Settings and game progress saved in this browser.");}
     if(target.id==="export-button"&&confirm("Export a copy of your save? The file contains your game progress and settings. Keep it somewhere private, especially if you share this device.")){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="igna-tsoureki-save.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice("Save exported as JSON.");}
     if(target.id==="import-button")$("import-file").click();
-    if(target.id==="reset-button"&&confirm("Erase this browser's local game save and start over?")){localStorage.removeItem(SAVE_KEY);stopMusic();state=fresh();page="bakery";switchPage(page);$("music-prompt").showModal();save();}
+    if(target.id==="reset-button"&&confirm("Erase this browser's local game save and start over?")){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY);localStorage.removeItem(SAVE_BACKUP_TIME_KEY);stopMusic();state=fresh();page="bakery";switchPage(page);$("music-prompt").showModal();save();}
   });
   $("import-file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const validBuildings=data?.buildings&&typeof data.buildings==="object"&&!Array.isArray(data.buildings);const validBought=data?.bought===undefined||Array.isArray(data.bought)||(data.bought&&typeof data.bought==="object"&&!Array.isArray(data.bought));if(!data||typeof data!=="object"||!Number.isFinite(data.money)||data.money<0||!validBuildings||!validBought)throw new Error("Invalid save");if(confirm("WARNING: Importing this file replaces the current progress and settings in this browser. This cannot be undone unless you have an exported backup. Only import a save file you trust. Continue?")){localStorage.setItem(SAVE_KEY,JSON.stringify(data));load();page="bakery";switchPage(page);notice("Save imported.");}}catch(err){notice("That file is not a valid game save.");}e.target.value="";});
   $("sound-volume").addEventListener("input",e=>{state.soundVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));save();});
   $("music-volume").addEventListener("input",e=>{state.musicVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));applyMusicVolume();save();});
   $("page-help").addEventListener("click",e=>{if(e.target===$("page-help"))$("page-help").close();});
   document.querySelector(".page-tabs").addEventListener("click",()=>playSound("menu"));
-  installPageExplainers();configureTooltips();load();page=state.activePage||"bakery";switchPage(page);renderTop();applyMusicVolume();if(!state.musicAsked){$("music-prompt").showModal();}else if(state.musicOn){startMusic(true);}ticker=setInterval(tick,1000);save();
+  window.addEventListener("pagehide",save);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();});
+  installPageExplainers();configureTooltips();load();page=state.activePage||"bakery";switchPage(page);renderTop();applyMusicVolume();if(!state.musicAsked){$("music-prompt").showModal();}else if(state.musicOn){startMusic(true);}if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});ticker=setInterval(tick,1000);save();
 })();

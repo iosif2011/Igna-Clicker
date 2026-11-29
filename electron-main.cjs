@@ -8,6 +8,7 @@ function openGame() {
     minWidth: 360,
     minHeight: 560,
     backgroundColor: "#21120d",
+    icon: path.join(__dirname, "assets", "app-icon-512.png"),
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,

@@ -7,6 +7,12 @@ on:
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
+      - "index.html"
+      - "game.js"
+      - "style.css"
+      - "manifest.webmanifest"
+      - "service-worker.js"
+      - "assets/**"
       - "scripts/**"
       - ".github/workflows/build-android.yml"
 
@@ -35,9 +41,12 @@ jobs:
         run: npm ci
       - name: Prepare Android project
         run: |
+          npm run build:icons
           npm run build:web
           npx cap add android
           npx cap sync android
+          npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#18303b'
+          node scripts/configure-android.mjs
       - name: Build debug APK
         run: ./android/gradlew --no-daemon -p android assembleDebug
       - name: Save APK as build artifact

@@ -1,9 +1,10 @@
-const CACHE_NAME = "igna-clicker-shell-v1";
+const CACHE_NAME = "igna-clicker-shell-v2";
 const APP_SHELL = [
   "./", "./index.html", "./style.css", "./game.js", "./pwa.js", "./manifest.webmanifest",
   "./assets/background/game.png",
   "./assets/characters/ignacow.png", "./assets/characters/kourtesidou.png", "./assets/characters/lernea-igna.png", "./assets/characters/pavlidis.png",
   "./assets/clicker/tsoureki.png",
+  "./assets/app-icon-192.png", "./assets/app-icon-512.png",
   "./assets/sounds/galifexy.mp3", "./assets/sounds/igna-funk.mp3", "./assets/sounds/igna-night.mp3", "./assets/sounds/pop-button.mp3", "./assets/sounds/success-achievement.mp3",
   "./assets/ui/fonts/Pusab.woff", "./assets/ui/kenney-adventure/button_brown.png", "./assets/ui/kenney-adventure/panel_brown_dark.png", "./assets/ui/kenney-adventure/panel_brown_dark_corners_a.png",
   "./assets/wiki/Bucketmilk.png", "./assets/wiki/Fermour_t.png", "./assets/wiki/Igna_funkrfiyktguijuhiy7yurfiui.png", "./assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png",

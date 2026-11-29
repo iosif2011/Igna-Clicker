@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const local = process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local");
 const sdk = process.env.ANDROID_SDK_ROOT || path.join(local, "Android", "Sdk");
-const jdk = process.env.JAVA_HOME || path.join(local, "CodexBuildTools", "jdk17");
+const jdk = process.env.JAVA_HOME || path.join(local, "CodexBuildTools", "jdk21");
 const env = {
   ...process.env,
   JAVA_HOME: jdk,
@@ -22,8 +22,11 @@ function run(command, args, cwd = root) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+run("node", ["scripts/generate-icons.mjs"]);
 run("node", ["scripts/prepare-web.mjs"]);
 run("npx", ["cap", "sync", "android"]);
+run("npx", ["capacitor-assets", "generate", "--android", "--assetPath", "assets", "--iconBackgroundColor", "#18303b"]);
+run("node", ["scripts/configure-android.mjs"]);
 run(process.platform === "win32" ? "gradlew.bat" : "./gradlew", ["assembleDebug"], path.join(root, "android"));
 
 const output = path.join(root, "dist");
