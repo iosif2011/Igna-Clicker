@@ -1,0 +1,399 @@
+(() => {
+  "use strict";
+
+  const SAVE_KEY = "igna-tsoureki-clicker-save-v1";
+  const icon = "assets/clicker/tsoureki.png";
+  const buildings = [
+    ["cursor", "Igna's Sword", 15, 0.1, "assets/wiki/ignas-sword.png", "A suspicious sword clicks the dough for you."],
+    ["oven", "Tsoureki Oven", 100, 1, "assets/wiki/Tsoureki_block.png", "Bakes one loaf after another."],
+    ["cow", "IgnaCow", 1100, 8, "assets/characters/ignacow.png", "A cow with a very specific hobby."],
+    ["pavlidis", "Pavlidis", 12000, 47, "assets/characters/pavlidis.png", "The pet has joined the production line."],
+    ["brewery", "Xisia Brewery", 130000, 260, "assets/wiki/Bucketmilk.png", "Turns strange ingredients into dough."],
+    ["kourtesidou", "Kourtesidou's Kitchen", 1.4e6, 1400, "assets/characters/kourtesidou.png", "Family recipes, industrial quantities."],
+    ["lernea", "Lernea Igna's Bakery", 20e6, 7800, "assets/characters/lernea-igna.png", "The original family bakery."],
+    ["workshop", "IgnaCraft Workshop", 330e6, 44000, "assets/wiki/Fermour_t.png", "Tools, blocks, and bread."],
+    ["studio", "Igna Funk Studio", 5.1e9, 260000, "assets/wiki/Igna_funkrfiyktguijuhiy7yurfiui.png", "A beat you can bake to."],
+    ["portal", "Tsoureki Portal", 75e9, 1.6e6, "assets/wiki/New_Projectdsda.png", "Imports loaves from stranger timelines."],
+    ["night", "Midnight Bakery", 1.2e12, 10e6, "assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png", "Keeps the ovens glowing after dark."],
+    ["wither", "Wither Mill", 20e12, 65e6, "assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png", "Grinds rare grain into powerful dough."],
+    ["citadel", "Tsoureki Citadel", 400e12, 420e6, "assets/wiki/Toureki_armor.png", "A fortress whose walls are baked to perfection."],
+    ["worldtree", "Mousia Worldtree", 9e15, 2.8e9, "assets/wiki/Mousia.png", "Its branches bear fruit in every timeline."]
+  ].map(([id, name, base, cps, image, description]) => ({id, name, base, cps, image, description}));
+
+  const upgrades = [
+    ...[50, 500, 5000, 50000, 500000, 5e7, 5e9, 5e12].map((cost, i) => ({id:`click${i}`, name:["Better Kneading", "Golden Fingertips", "Double-Ended Rolling Pin", "Turbo Dough", "Legendary Click", "Meteoric Mixer", "Galactic Grip", "Hands of Igna" ][i], description:`Clicks are ${[2,2,3,5,10,2,3,5][i]}× stronger.`, cost, type:"click", effect:"click", mult:[2,2,3,5,10,2,3,5][i], req:{clicks:[25,100,500,2500,10000,25000,100000,500000][i]}, image:["assets/wiki/Tsoureki_t.png","assets/wiki/ignas-sword.png","assets/wiki/Toureki_armor.png","assets/wiki/Fermour_t.png","assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png","assets/wiki/New_Projectdsda.png","assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png","assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png"][i]})),
+    ...buildings.flatMap((b, i) => [10,25,50].map((n,j) => ({id:`${b.id}_${n}`, name:`${b.name} ${["Efficiency", "Mastery", "Mythic recipe"][j]}`, description:`${b.name} production ×2.`, cost:b.base*(n*5)*(j+1), type:"building", effect:b.id, mult:2, req:{building:b.id, amount:n}, image:b.image}))),
+    ...buildings.slice(0,8).map((b,i) => ({id:`syn_${b.id}`,name:`${b.name} synergy`,description:`${b.name} gains +1% production per ${i+1} other producers.`,cost:1e6*(i+1),type:"synergy",effect:b.id,mult:.01,perOther:i+1,req:{building:b.id,amount:1},image:b.image})),
+    ...[
+      ["research_1","Mousia Starter",25000,"Music lifts all production ×1.5.","assets/wiki/Mousia.png"],
+      ["research_2","Tsoureki Armor",2500000,"Protects every loaf. All production ×1.5.","assets/wiki/Toureki_armor.png"],
+      ["research_3","Withered Recipe",2.5e9,"A risky recipe. All production ×1.5.","assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png"],
+      ["research_4","Night Disc",1e12,"The bakery never sleeps. All production ×1.5.","assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png"],
+      ["research_5","Wither Xisia",1e15,"Distilled Xisia multiplies production ×1.5.","assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png"],
+      ["research_6","Mousia Constellation",1e18,"All production ×1.35.","assets/wiki/Mousia.png"],
+      ["research_7","Midnight Recipe",1e21,"All production ×1.35.","assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png"],
+      ["research_8","Worldtree Starter",1e24,"All production ×1.35.","assets/wiki/Lerneaigna.png"]
+    ].map(([id,name,cost,description,image])=>({id,name,cost,description,type:"season",effect:"global",mult:Number(id.split("_")[1])>=6?1.35:1.5,req:{total:cost*2},image}))
+  ];
+
+  const achievements=[];
+  const addAchievement=(id,name,description,target,progress,image=icon)=>achievements.push({id,name,description,target,progress,image});
+  const bakedMilestones=[["first","First Crumb",1],["ten_loaves","A Little Snack",10],["hundred","A Snack",100],["thousand","Small Bakery",1e3],["ten_thousand","Bread Box",1e4],["hundred_thousand","Neighborhood Bakery",1e5],["million","Bread Magnate",1e6],["ten_million","Bread District",1e7],["hundred_million","Bread Country",1e8],["billion","Igna Economics",1e9],["ten_billion","Golden Grain",1e10],["hundred_billion","Loaf Tycoon",1e11],["trillion","The Bread Dimension",1e12],["ten_trillion","Cosmic Crumb",1e13],["quadrillion","Beyond the Bakery",1e15]];
+  bakedMilestones.forEach(([id,name,n])=>addAchievement(id,name,`Bake ${n.toLocaleString()} tsoureki in total.`,n,s=>s.totalBaked));
+  [["run_million","One Busy Run",1e6],["run_billion","A Legendary Batch",1e9],["run_trillion","The Long Bake",1e12]].forEach(([id,name,n])=>addAchievement(id,name,`Bake ${n.toLocaleString()} tsoureki in one run.`,n,s=>s.runBaked));
+  const clickGoals=[["click_once","One Tap",1],["click100","Busy Baker",100],["click1000","Fast Hands",1e3],["click10000","Hands of Dough",1e4],["click100000","Clickstorm",1e5],["clickMillion","Finger Legend",1e6],["clickTenMillion","The Clickening",1e7]];
+  clickGoals.forEach(([id,name,n])=>addAchievement(id,name,`Click the tsoureki ${n.toLocaleString()} times.`,n,s=>s.clicks));
+  buildings.forEach(b=>[[1,`First ${b.name}`],[10,`${b.name} Line`],[25,`${b.name} Fleet`],[50,`${b.name} Empire`],[100,`${b.name} Beyond Counting`],[250,`${b.name} Singularity`]].forEach(([n,name],i)=>addAchievement(i===0?`own_${b.id}`:`own_${b.id}_${n}`,name,`Own ${n} ${b.name}${n===1?"":"s"}.`,n,s=>owned(b.id,s),b.image)));
+  [[10,"A Proper Bakery"],[25,"The Factory Floor"],[50,"Industrial Dough"],[100,"A City of Bakeries"],[250,"Producer Planet"],[500,"The Loaf Machine"],[1000,"Everywhere You Look"]].forEach(([n,name])=>addAchievement(`producers_${n}`,name,`Own ${n} producers in total.`,n,s=>buildings.reduce((sum,b)=>sum+owned(b.id,s),0)));
+  [[1,"First Improvement"],[5,"Recipe Collector"],[10,"Research Baker"],[25,"Upgrade Enthusiast"],[40,"Perfected Bakery"],[48,"Every Trick in the Book"]].forEach(([n,name])=>addAchievement(`upgrades_${n}`,name,`Purchase ${n} ordinary upgrades across all runs.`,n,s=>s.upgradesBoughtTotal||0));
+  [[1,"Green Thumb"],[10,"Garden Harvest"],[50,"Orchard Keeper"],[100,"Legendary Gardener"]].forEach(([n,name])=>addAchievement(`harvests_${n}`,name,`Harvest ${n} crops across all runs.`,n,s=>s.lifetimeHarvests||0));
+  [[1,"Market Regular"],[10,"Market Maker"],[50,"Bread Broker"],[250,"Xisia Exchange Tycoon"]].forEach(([n,name])=>addAchievement(`trades_${n}`,name,`Complete ${n} market trades.`,n,s=>s.marketTrades||0));
+  [[1,"Abracadough"],[10,"Spell Slinger"],[50,"Master of Mousia"],[100,"The Great Baker Magus"]].forEach(([n,name])=>addAchievement(`spells_${n}`,name,`Cast ${n} spells.`,n,s=>s.spellsCast||0));
+  [[1,"Second Batch"],[2,"Back for Seconds"],[5,"Cycle of Dough"],[10,"Reborn Baker"],[25,"Keeper of Igna Land"]].forEach(([n,name])=>addAchievement(`ascensions_${n}`,name,`Ascend ${n} time${n===1?"":"s"}.`,n,s=>s.ascensions||0));
+  [[1,"First Star"],[10,"Constellation Keeper"],[50,"Legendary Sky"],[100,"The Igna Galaxy"],[500,"Universe of Legends"]].forEach(([n,name])=>addAchievement(`legends_${n}`,name,`Earn ${n} Igna Legends across all ascensions.`,n,s=>s.legendTotalEarned||0));
+  [[1,"A New Patch of Green"],[3,"Garden Architect"],[6,"Garden of Worlds"]].forEach(([n,name])=>addAchievement(`garden_level_${n}`,name,`Grow the garden to level ${n}.`,n,s=>s.garden.level));
+  [[10,"Ten Green Fingers"],[15,"Mousia Orchard"],[25,"Garden Between Worlds"]].forEach(([n,name])=>addAchievement(`garden_level_${n}`,name,`Grow the garden to level ${n}.`,n,s=>s.garden.level,"assets/wiki/Mousia.png"));
+  [[500,"Market Cartographer"],[1000,"Xisia Magnate"],[2500,"The Grand Exchange"]].forEach(([n,name])=>addAchievement(`trades_${n}`,name,`Complete ${n} market trades.`,n,s=>s.marketTrades||0,"assets/wiki/Bucketmilk.png"));
+  [[250,"Archmage Baker"],[500,"Keeper of the Spellbook"],[1000,"A Thousand Incantations"]].forEach(([n,name])=>addAchievement(`spells_${n}`,name,`Cast ${n} spells.`,n,s=>s.spellsCast||0,"assets/wiki/Fermour_t.png"));
+  [[50,"The Second Galaxy"],[100,"Igna Multiverse"],[250,"The Infinite Bakery"]].forEach(([n,name])=>addAchievement(`ascensions_${n}`,name,`Ascend ${n} times.`,n,s=>s.ascensions||0,"assets/wiki/New_Projectdsda.png"));
+  [[75,"Upgrade Collector"],[100,"Bakery Engineer"],[150,"Recipe Perfectionist"]].forEach(([n,name])=>addAchievement(`upgrades_${n}`,name,`Purchase ${n} ordinary upgrades across all runs.`,n,s=>s.upgradesBoughtTotal||0,"assets/wiki/Toureki_armor.png"));
+  [[1e15,"Quadrillion Baker"],[1e18,"Quintillion Kitchen"],[1e21,"Sextillion Starbread"],[1e24,"Septillion Sourdough"],[1e27,"The Bread Beyond"]].forEach(([n,name])=>addAchievement(`baked_${n}`,name,`Bake ${n.toLocaleString()} tsoureki in total.`,n,s=>s.totalBaked,"assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png"));
+  [[5,"The Producer Parade"],[10,"Bakery Universe"],[14,"Across Every Timeline"]].forEach(([n,name])=>addAchievement(`building_types_${n}`,name,`Own at least one of ${n} different producer types.`,n,s=>buildings.filter(b=>owned(b.id,s)>0).length,"assets/wiki/New_Projectdsda.png"));
+
+  const crops = [
+    {id:"plain",name:"Tsoureki Sprout",image:"assets/wiki/Tsoureki_t.png",cost:1000,time:30,bonus:0.01},
+    {id:"mousia",name:"Mousia Vine",image:"assets/wiki/Mousia.png",cost:5000,time:60,bonus:0.025},
+    {id:"xisia",name:"Xisia Root",image:"assets/wiki/Bucketmilk.png",cost:25000,time:120,bonus:0.05},
+    {id:"wither",name:"Wither Loaf",image:"assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png",cost:100000,time:240,bonus:0.09},
+    {id:"armor",name:"Armored Grain",image:"assets/wiki/Toureki_armor.png",cost:500000,time:360,bonus:0.13},
+    {id:"night",name:"Night Mousia",image:"assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png",cost:2500000,time:600,bonus:0.18},
+    {id:"portal",name:"Portal Seed",image:"assets/wiki/New_Projectdsda.png",cost:15000000,time:900,bonus:0.24},
+    {id:"witherxisia",name:"Withered Xisia",image:"assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png",cost:100000000,time:1200,bonus:0.32},
+    {id:"tree",name:"Worldtree Shoot",image:"assets/wiki/Lerneaigna.png",cost:1e9,time:1800,bonus:0.42},
+    {id:"golden",name:"Golden Tsoureki Flower",image:"assets/clicker/tsoureki.png",cost:1e10,time:2400,bonus:0.55}
+  ];
+  const marketGoods = [
+    {id:"mousia",name:"Mousia",image:"assets/wiki/Mousia.png",base:8},
+    {id:"milk",name:"Xisia Milk",image:"assets/wiki/Bucketmilk.png",base:13},
+    {id:"armor",name:"Tsoureki Armor",image:"assets/wiki/Toureki_armor.png",base:22},
+    {id:"disc",name:"Igna Funk Disc",image:"assets/wiki/Igna_funkrfiyktguijuhiy7yurfiui.png",base:35},
+    {id:"armor_shard",name:"Tsoureki Armor Shard",image:"assets/wiki/Toureki_armor.png",base:48},
+    {id:"night",name:"Nightfall Record",image:"assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png",base:64},
+    {id:"wither",name:"Withered Grain",image:"assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png",base:82},
+    {id:"portal",name:"Portal Compass",image:"assets/wiki/New_Projectdsda.png",base:105},
+    {id:"worldtree",name:"Worldtree Seed",image:"assets/wiki/Lerneaigna.png",base:135},
+    {id:"xisia",name:"Wither Xisia Crystal",image:"assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png",base:175},
+    {id:"pavlidis",name:"Pavlidis Keepsake",image:"assets/wiki/Pavlidis.png",base:220}
+  ];
+  const spells = [
+    {id:"rush",name:"Dough Rush",cost:15,description:"Production ×3 for 30 seconds.",image:"assets/wiki/Fermour_t.png"},
+    {id:"hand",name:"Golden Hand",cost:25,description:"Click power ×5 for 30 seconds.",image:"assets/wiki/ignas-sword.png"},
+    {id:"bounty",name:"Loaf Bounty",cost:35,description:"Instantly collect 15 minutes of production.",image:icon},
+    {id:"glaze",name:"Golden Glaze",cost:40,description:"Click power ×3 and production ×1.5 for 45 seconds.",image:"assets/wiki/Toureki_armor.png"},
+    {id:"harvest",name:"Instant Harvest",cost:18,description:"Finish every growing garden crop immediately.",image:"assets/wiki/Mousia.png"},
+    {id:"meteor",name:"Tsoureki Meteor",cost:70,description:"Collect 30 minutes of production instantly.",image:"assets/wiki/New_Projectdsda.png"},
+    {id:"fortune",name:"Fortune Crumb",cost:12,description:"Collect 2 minutes of production and double clicks for 20 seconds.",image:"assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png"},
+    {id:"mousia",name:"Mousia Harmony",cost:55,description:"Production ×2 for 90 seconds.",image:"assets/wiki/Igna_funkrfiyktguijuhiy7yurfiui.png"},
+    {id:"xisia",name:"Xisia Surge",cost:85,description:"Production ×5 for 20 seconds.",image:"assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png"}
+  ];
+  const legendUpgrades = [
+    {id:"legacy_click",name:"Eternal Fingers",cost:2,unlock:0,tier:"First Sparks",description:"Your clicks permanently deal ×2 damage.",image:"assets/wiki/ignas-sword.png"},
+    {id:"legacy_cps",name:"Infinite Oven",cost:3,unlock:0,tier:"First Sparks",description:"All automatic production is permanently ×2.",image:"assets/wiki/Tsoureki_block.png"},
+    {id:"legacy_start",name:"Pocket Starter",cost:1,unlock:0,tier:"First Sparks",description:"Begin each new run with 1,000 tsoureki.",image:"assets/wiki/Tsoureki_t.png"},
+    {id:"legacy_oven",name:"A Warm Welcome",cost:4,unlock:2,tier:"First Sparks",description:"Begin each new run with one Tsoureki Oven.",image:"assets/wiki/Tsoureki_block.png"},
+    {id:"legacy_garden",name:"Green Afterlife",cost:5,unlock:3,tier:"Growing Constellation",description:"The Garden is unlocked and starts with one extra level after each ascension.",image:"assets/wiki/Mousia.png"},
+    {id:"legacy_xisia",name:"Xisia Inheritance",cost:4,unlock:3,tier:"Growing Constellation",description:"Begin each new run with 5 Xisia.",image:"assets/wiki/Bucketmilk.png"},
+    {id:"legacy_sun",name:"Sunlit Dough",cost:6,unlock:5,tier:"Growing Constellation",description:"All automatic production is permanently ×1.5.",image:"assets/wiki/Toureki_armor.png"},
+    {id:"legacy_golden",name:"Golden Touch",cost:5,unlock:5,tier:"Growing Constellation",description:"Clicks are permanently ×3 stronger.",image:"assets/wiki/ignas-sword.png"},
+    {id:"legacy_legends",name:"Legendary Lineage",cost:8,unlock:8,tier:"Igna Galaxy",description:"Each Igna Legend gives 10% production instead of 5%.",image:"assets/wiki/Igna_funkrfiyktguijuhiy7yurfiui.png"},
+    {id:"legacy_bakery",name:"Multiversal Bakery",cost:10,unlock:10,tier:"Igna Galaxy",description:"All producers make 25% more tsoureki.",image:"assets/characters/lernea-igna.png"},
+    {id:"legacy_achievement",name:"Trophy Momentum",cost:12,unlock:12,tier:"Igna Galaxy",description:"Every 10 achievements grant +1% automatic production.",image:"assets/wiki/Mousia.png"},
+    {id:"legacy_ascend",name:"Star Map",cost:15,unlock:15,tier:"Igna Galaxy",description:"Gain 25% more Igna Legends when ascending.",image:"assets/wiki/New_Projectdsda.png"},
+    {id:"legacy_offline",name:"Timeless Bakery",cost:18,unlock:20,tier:"Outer Realms",description:"Offline production can accumulate for up to 24 hours instead of 8.",image:"assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png"},
+    {id:"legacy_slot",name:"Garden Beyond Time",cost:20,unlock:20,tier:"Outer Realms",description:"Start each new run with an extra empty garden plot.",image:"assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png"}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const fresh = () => ({money:0,totalBaked:0,runBaked:0,clicks:0,buildings:{},bought:[],upgradesBoughtTotal:0,achievements:[],legends:0,legendTotalEarned:0,legendBought:[],ascensions:0,marketWallet:0,holdings:{},marketPrices:{},marketTick:60,garden:{level:0,harvests:0,plots:[null,null],unlocked:false},lifetimeHarvests:0,xisia:0,marketTrades:0,spellsCast:0,spellUntil:0,spellType:"",buffUntil:0,buffType:"",eventAt:Date.now()+25000,activePage:"bakery",buyMode:"1",compact:true,reducedMotion:false,soundOn:true,soundVolume:0.45,musicAsked:false,musicOn:false,musicVolume:0.18,started:Date.now(),lastSaved:Date.now()});
+  let state = fresh();
+  let page="bakery", filter="all", ticker;
+  const safeNum = n => Number.isFinite(Number(n)) ? Math.max(0,Number(n)) : 0;
+  const load = () => {
+    try { const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); if(!raw)return;
+      const s={...fresh(),...raw}; s.buildings={...fresh().buildings,...(raw.buildings||{})}; s.garden={...fresh().garden,...(raw.garden||{})};
+      if(raw.bought && Array.isArray(raw.bought)) s.bought=raw.bought;
+      // Migrate the first prototype's three upgrades.
+      if(raw.bought && !Array.isArray(raw.bought)){s.bought=[]; if(raw.bought.sword)s.bought.push("click0"); if(raw.bought.xisia)s.xisia+=1;}
+      for(const k of ["money","totalBaked","runBaked","clicks","legends","marketWallet","xisia"])s[k]=safeNum(s[k]);
+      const achievementAliases={garden:"harvests_1",market:"trades_1",spell:"spells_1",ascend:"ascensions_1",allclick:"click10000"};
+      s.achievements=[...new Set((Array.isArray(s.achievements)?s.achievements:[]).map(id=>achievementAliases[id]||id).filter(id=>achievements.some(a=>a.id===id)))];
+      s.legendTotalEarned=Math.max(safeNum(s.legendTotalEarned),safeNum(s.legends)+(s.legendBought||[]).reduce((sum,id)=>sum+(legendUpgrades.find(u=>u.id===id)?.cost||0),0));
+      s.upgradesBoughtTotal=Math.max(safeNum(s.upgradesBoughtTotal),s.bought.length);
+      s.lifetimeHarvests=Math.max(safeNum(s.lifetimeHarvests),safeNum(s.garden.harvests));
+      const elapsed=Math.min(s.legendBought?.includes("legacy_offline")?24*3600:8*3600,Math.max(0,(Date.now()-(s.lastSaved||Date.now()))/1000));
+      if(elapsed>2){const earned=getCpsFor(s)*elapsed;s.money+=earned;s.totalBaked+=earned;s.runBaked+=earned;}
+      state=s;
+    } catch(e) { console.warn("Save could not be read",e); }
+  };
+  const save = () => { state.lastSaved=Date.now(); try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){notice("Could not save in this browser.");} $("save-time").textContent="Saved "+new Date(state.lastSaved).toLocaleTimeString(); };
+  function owned(id,s=state){return safeNum(s.buildings[id]);}
+  function has(id,s=state){return s.bought.includes(id);}
+  function getCpsFor(s){
+    const base=buildings.reduce((total,b)=>{
+      const tiers=s.bought.filter(id=>id.startsWith(`${b.id}_`)).length;
+      const otherProducers=buildings.reduce((count,other)=>count+(other.id===b.id?0:owned(other.id,s)),0);
+      const synergy=s.bought.reduce((mult,id)=>{
+        const upgrade=upgrades.find(item=>item.id===id);
+        if(upgrade?.type!=="synergy"||upgrade.effect!==b.id)return mult;
+        return mult+Math.floor(otherProducers/upgrade.perOther)*upgrade.mult;
+      },1);
+      return total+owned(b.id,s)*b.cps*Math.pow(2,tiers)*synergy;
+    },0);
+    let global=s.bought.filter(id=>id.startsWith("research_")).reduce((mult,id)=>mult*(upgrades.find(item=>item.id===id)?.mult||1),1);
+    if(s.legendBought?.includes("legacy_cps"))global*=2;
+    if(s.legendBought?.includes("legacy_sun"))global*=1.5;
+    if(s.legendBought?.includes("legacy_bakery"))global*=1.25;
+    if(s.legendBought?.includes("legacy_achievement"))global*=1+Math.floor((s.achievements?.length||0)/10)*.01;
+    if(s.garden?.bonus)global*=1+Math.min(1.5,s.garden.bonus);
+    const legends=s.legends?1+s.legends*(s.legendBought?.includes("legacy_legends") ? .1 : .05):1;
+    const spellMult={rush:3,glaze:1.5,mousia:2,xisia:5}[s.spellType]||1;
+    return base*legends*global*(Date.now()<s.spellUntil?spellMult:1)*(Date.now()<s.buffUntil?2:1);
+  }
+  const cps=()=>getCpsFor(state);
+  function clickPower(){let base=1;for(const u of upgrades.filter(x=>x.effect==="click"&&has(x.id)))base*=u.mult;if(state.legendBought.includes("legacy_click"))base*=2;if(state.legendBought.includes("legacy_golden"))base*=3;const spellClick={hand:5,glaze:3,fortune:2}[state.spellType]||1;return base*(Date.now()<state.spellUntil?spellClick:1);}
+  const fmt=n=>{n=safeNum(n);if(state.compact){const units=[[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];for(const [v,u]of units)if(n>=v)return(n/v).toFixed(n>=v*100?0:2).replace(/\.00$/,"")+u;}return Math.floor(n).toLocaleString();};
+  const fmtRate=n=>{n=safeNum(n);if(state.compact){const units=[[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e3,"K"]];for(const [v,u]of units)if(n>=v)return(n/v).toFixed(n>=v*100?0:2).replace(/\.00$/,"")+u;}if(n>0&&n<1000)return Number(n.toFixed(2)).toLocaleString(undefined,{maximumFractionDigits:2});return Math.floor(n).toLocaleString();};
+  const price=(b,n=1)=>{let count=owned(b.id);let total=0;for(let i=0;i<n;i++)total+=b.base*Math.pow(1.15,count+i);return total;};
+  function notice(text){$("status").textContent=text;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$("status").textContent="",3500);}
+  const iconImg=(src,cls="")=>`<img class="item-icon ${cls}" src="${src}" alt="" loading="lazy">`;
+  const escapeAttr=value=>String(value).replaceAll("&","&amp;").replaceAll("\"","&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+  const spriteButton=(label,attrs="",tip="")=>{const plain=String(label).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();return `<button class="sprite-button" ${attrs} data-tooltip="${escapeAttr(tip||plain)}">${label}</button>`;};
+  const sounds={pop:new Audio("assets/sounds/pop-button.mp3"),achievement:new Audio("assets/sounds/success-achievement.mp3")};
+  const musicTracks=["assets/sounds/galifexy.mp3","assets/sounds/igna-night.mp3","assets/sounds/igna-funk.mp3"];
+  const backgroundMusic=new Audio();backgroundMusic.preload="none";backgroundMusic.loop=false;
+  let musicQueue=[],lastMusicTrack="",musicNeedsGesture=false;
+  backgroundMusic.addEventListener("ended",()=>{if(state.musicOn)playNextMusic();});
+  function applyMusicVolume(){backgroundMusic.volume=Math.max(0,Math.min(1,state.musicVolume));}
+  function chooseMusicTrack(){if(!musicQueue.length){musicQueue=[...musicTracks];for(let i=musicQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[musicQueue[i],musicQueue[j]]=[musicQueue[j],musicQueue[i]];}if(musicQueue.length>1&&musicQueue[0]===lastMusicTrack)[musicQueue[0],musicQueue[1]]=[musicQueue[1],musicQueue[0]];}lastMusicTrack=musicQueue.shift();return lastMusicTrack;}
+  function playNextMusic(){if(!state.musicOn)return;backgroundMusic.src=chooseMusicTrack();applyMusicVolume();backgroundMusic.play().then(()=>{musicNeedsGesture=false;}).catch(()=>{musicNeedsGesture=true;});}
+  function startMusic(chooseNewTrack=false){if(!state.musicOn)return;applyMusicVolume();if(chooseNewTrack||!backgroundMusic.src)backgroundMusic.src=chooseMusicTrack();backgroundMusic.play().then(()=>{musicNeedsGesture=false;}).catch(()=>{musicNeedsGesture=true;});}
+  function stopMusic(){musicNeedsGesture=false;backgroundMusic.pause();backgroundMusic.currentTime=0;}
+  document.addEventListener("pointerdown",()=>{if(state.musicOn&&musicNeedsGesture)startMusic();});
+  document.addEventListener("keydown",()=>{if(state.musicOn&&musicNeedsGesture)startMusic();});
+  Object.values(sounds).forEach(sound=>sound.preload="auto");
+  let lastPop=0;
+  let soundContext=null;
+  function playSound(name){
+    if(!state.soundOn||state.soundVolume<=0)return;
+    if(name==="achievement"){
+      const audio=sounds.achievement.cloneNode();audio.volume=Math.min(.18,state.soundVolume*.22);audio.play().catch(()=>{});return;
+    }
+    if(name==="menu"){
+      const audio=sounds.pop.cloneNode();audio.volume=Math.min(.1,state.soundVolume*.13);audio.play().catch(()=>{});return;
+    }
+    const now=performance.now();if(name==="click"&&now-lastPop<50)return;if(name==="click")lastPop=now;
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+      soundContext??=new AudioCtx();if(soundContext.state==="suspended")soundContext.resume();
+      const notes=name==="purchase"?[523.25,659.25,783.99]:name==="menu"?[440]:[587.33];
+      const base=soundContext.currentTime;
+      notes.forEach((hz,i)=>{const osc=soundContext.createOscillator(),gain=soundContext.createGain(),start=base+i*.055,duration=name==="purchase"?.095:.045;osc.type="sine";osc.frequency.setValueAtTime(hz,start);osc.frequency.exponentialRampToValueAtTime(hz*.78,start+duration);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(state.soundVolume*(name==="purchase"?.09:.045),start+.008);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(soundContext.destination);osc.start(start);osc.stop(start+duration+.01);});
+    }catch(error){console.debug("Audio is unavailable",error);}
+  }
+  const menuNames={bakery:"Bakery",buildings:"Buildings",upgrades:"Upgrades",garden:"Garden",market:"Market",spellbook:"Spellbook",achievements:"Achievements",ascension:"Igna Land",stats:"Stats",options:"Settings"};
+  const pageExplanations={
+    bakery:"Bake by clicking the tsoureki, buying producers, and improving your production. Keep an eye out for the golden tsoureki bonus.",
+    buildings:"Buy producers to bake tsoureki automatically. Their cost rises with each copy you own.",
+    upgrades:"Improve clicks and production with upgrades. Filters help you find upgrades for different parts of the bakery.",
+    garden:"Grow crops for production bonuses, tsoureki payouts, and Xisia. Expand the garden with extra plots.",
+    market:"Exchange tsoureki for Xisia, then trade goods as their prices change.",
+    spellbook:"Spend Xisia on timed boosts, instant loaves, and garden magic.",
+    achievements:"Track long-term goals for baking, clicking, producers, upgrades, and the other game systems.",
+    ascension:"Trade a completed run for Igna Legends and permanent upgrades in the prestige realm.",
+    stats:"Review your current-run and all-time bakery progress.",
+    options:"Adjust display, motion, sound, music, and save settings."
+  };
+  const pageHelpQuestions={
+    bakery:[["How do I earn tsoureki?","Click the big tsoureki. Producers in the Store also bake automatically."],["How do I bake faster?","Buy producers and upgrades. Your automatic rate appears under your balance."]],
+    buildings:[["How do I buy a producer?","Earn enough tsoureki, choose a Buy amount, then press Buy beside the producer."],["What does Buy Max do?","It buys as many copies of that producer as your balance can afford."]],
+    upgrades:[["Why is an upgrade not available?","Keep clicking, baking, or buying the producer named by its requirement. Then the upgrade will appear here."],["Where do purchased upgrades go?","Their icons orbit the big tsoureki on the Bakery page."]],
+    garden:[["How do I unlock the Garden?","Own 10 Tsoureki Ovens on the Buildings page."],["How do I get Xisia from the Garden?","Plant a seed, wait until it is ready, then press Harvest. Every harvest gives 1 Xisia and a production bonus."]],
+    market:[["Where do I get Xisia?","Press Exchange here to trade 10,000 tsoureki for 1 Xisia. Harvesting a Garden crop also gives 1 Xisia."],["What can I do with Xisia?","Buy market goods here or spend it on spells in the Spellbook."],["How does trading work?","Buy a good when its price is low, then sell it if the price rises. Prices update every minute; held goods do not boost production."]],
+    spellbook:[["Where do I get Xisia for spells?","Press Exchange on the Market page or harvest a crop in the Garden."],["How do I cast a spell?","Press Cast Spell beside one you can afford. Each spell description says whether it is timed or gives an instant reward."]],
+    achievements:[["Do I need to claim achievements?","No. They unlock automatically when you reach their goals."],["Where can I see my progress?","Each locked achievement shows your current progress and its target on this page."]],
+    ascension:[["How do I earn Igna Legends?","Bake at least 1 billion tsoureki in one run. This page shows how many Legends Ascend would give you."],["What does Ascend reset?","It resets current tsoureki, producers, regular upgrades, Garden, and Xisia. All-time baking, achievements, and Igna Land upgrades stay."]],
+    stats:[["What does ‘this run’ mean?","It counts progress since your most recent ascension."],["What does ‘all-time’ mean?","It includes every run and remains after you ascend."]],
+    options:[["How do I turn background music on or off?","Use the Background music toggle here. Music starts off; adjust its volume with the slider."],["How do I back up my game?","Choose Export save to download a backup, or Import save to load one. Progress and settings save automatically in this browser."]]
+  };
+  function installPageExplainers(){document.querySelectorAll(".page").forEach(section=>{const id=section.dataset.view,host=id==="bakery"?section.querySelector(".clicker-column"):section.querySelector(".page-heading > div");if(!host)return;const button=document.createElement("button");button.type="button";button.className="sprite-button page-explain";button.textContent="Explain this page";button.dataset.explainPage=id;button.setAttribute("aria-haspopup","dialog");host.append(button);});}
+  function enrichTooltips(){
+    document.querySelectorAll("button:not([data-tooltip]):not(#clicker):not(.page-explain),input:not([data-tooltip])").forEach(control=>{
+      const label=control.getAttribute("aria-label")||control.textContent.replace(/\s+/g," ").trim()||control.labels?.[0]?.textContent.trim()||control.type||"control";
+      control.dataset.tooltip=`${label}.`;
+    });
+    document.querySelectorAll(".building-row,.upgrade-row,.market-row,.spell-row,.achievement-row").forEach(row=>{
+      const name=row.querySelector("h3")?.textContent.trim()||"Bakery item";
+      const description=row.querySelector(".row-copy p")?.textContent.trim()||"";
+      const priceText=row.querySelector(".row-buy span")?.textContent.trim()||"";
+      if(row.matches(".building-row")){const b=buildings.find(item=>item.name===name);row.dataset.tooltip=`Adds ${fmtRate(b?.cps||0)} tsoureki per second automatically. New copies of this producer cost 15% more than the previous copy.`;}
+      else if(row.matches(".upgrade-row")){const legendId=row.querySelector("[data-legend]")?.dataset.legend;const legend=legendUpgrades.find(item=>item.id===legendId);if(legend)row.dataset.tooltip="Permanent upgrade: this effect survives ascension. Its cost is paid in Igna Legends.";else{const id=row.querySelector("[data-upgrade]")?.dataset.upgrade;const item=upgrades.find(entry=>entry.id===id);const req=[];if(item?.req.building)req.push(`own ${item.req.amount} ${buildings.find(b=>b.id===item.req.building)?.name||"producers"}`);if(item?.req.clicks)req.push(`click ${fmt(item.req.clicks)} times`);if(item?.req.total)req.push(`bake ${fmt(item.req.total)} total tsoureki`);row.dataset.tooltip=req.length?`Unlock requirement: ${req.join(" and ")}. Once purchased, the upgrade stays active for this run.`:"Once purchased, the upgrade stays active for this run.";}}
+      else if(row.matches(".market-row")){row.dataset.tooltip=row.querySelector("[data-exchange]")?"Trade 10,000 tsoureki for 1 Xisia. Xisia can buy market goods or cast spells.":"A tradeable market good. Buy it when its price is low and sell it later if the price rises. Holding it does not increase production.";}
+      else if(row.matches(".spell-row")){const spell=spells.find(s=>s.name===name);row.dataset.tooltip=`Casting spends the shown Xisia. ${spell?.description||description}`;}
+      else if(row.matches(".achievement-row")){row.dataset.tooltip="Achievement progress updates automatically when you meet its goal. It is saved with your game.";}
+      row.querySelectorAll("button").forEach(button=>{
+        let action=button.textContent.trim();
+        if(button.dataset.plant){const crop=crops.find(c=>c.id===button.dataset.crop);action=`Plant ${crop?.name||"seed"} for ${fmt(crop?.cost||0)} tsoureki; it grows for ${crop?.time||0} seconds and adds ${Math.round((crop?.bonus||0)*100)}% production.`;}
+        else if(button.dataset.harvest!==undefined)action=`Harvest ${name} for a tsoureki payout and one Xisia.`;
+        else if(button.dataset.marketBuy)action=`Buy one ${name} for ${fmt(state.marketPrices[button.dataset.marketBuy]||marketGoods.find(g=>g.id===button.dataset.marketBuy)?.base||0)} Xisia.`;
+        else if(button.dataset.marketSell)action=`Sell one ${name} for the current Xisia price.`;
+        else if(button.dataset.exchange)action="Trade 10,000 tsoureki for 1 Xisia. Xisia pays for market goods and spells.";
+        else if(button.dataset.spell){const spell=spells.find(s=>s.id===button.dataset.spell);action=`Cast ${spell?.name||name}. ${spell?.description||""} Costs ${spell?.cost||0} Xisia.`;}
+        else if(button.dataset.legend){const item=legendUpgrades.find(u=>u.id===button.dataset.legend);action=`Buy ${item?.name||name}. ${item?.description||""} Costs ${item?.cost||0} legends.`;}
+        else if(button.dataset.buy){const b=buildings.find(x=>x.id===button.dataset.buy);action=`Buy ${name} for ${priceText}. Each makes ${fmtRate(b?.cps||0)} tsoureki per second.`;}
+        else if(button.dataset.upgrade){const item=upgrades.find(u=>u.id===button.dataset.upgrade);action=`Buy ${name}. ${description} Costs ${fmt(item?.cost||0)} tsoureki.`;}
+        button.dataset.tooltip=action;
+      });
+    });
+    document.querySelectorAll(".amount-button").forEach(button=>{button.dataset.tooltip=button.dataset.amount==="max"?"Buy as many of the selected producer as your current balance allows.":`Set producer purchases to ${button.dataset.amount} at a time.`;});
+    document.querySelectorAll(".upgrade-filter").forEach(button=>{const explanations={all:"Show every upgrade you can currently buy.",click:"Show upgrades that increase loaves earned per click.",building:"Show upgrades that multiply a specific producer's output.",synergy:"Show upgrades that boost a producer based on how many other producers you own.",season:"Show research upgrades that multiply production from every source."};button.dataset.tooltip=explanations[button.dataset.filter]||"Filter the available upgrades.";});
+    document.querySelectorAll("[data-plant]").forEach(button=>{const crop=crops.find(item=>item.id===button.dataset.crop);if(crop)button.dataset.tooltip=`Plant ${crop.name} in this plot. It costs ${fmt(crop.cost)} tsoureki, takes ${Math.ceil(crop.time/60)} minutes to mature, then adds ${Math.round(crop.bonus*100)}% production for this run when harvested.`;});
+    document.querySelectorAll("[data-harvest]").forEach(button=>{const plot=button.closest(".garden-plot"),crop=crops.find(item=>item.id===plot?.dataset.crop);if(crop)button.dataset.tooltip=`Harvest ${crop.name} for a tsoureki payout, one Xisia, and a ${Math.round(crop.bonus*100)}% production bonus for this run.`;});
+    document.querySelectorAll(".garden-plot").forEach(plot=>{const crop=crops.find(item=>item.id===plot.dataset.crop);if(!crop){plot.dataset.tooltip="An empty garden plot. Choose a seed, pay its tsoureki cost, wait for it to grow, then harvest it for a bonus.";return;}plot.dataset.tooltip=plot.dataset.ready==="true"?`This crop is mature. Harvest it for a tsoureki payout, one Xisia, and a lasting ${Math.round(crop.bonus*100)}% production bonus this run.`:`This crop is growing. It will mature ${Math.ceil(crop.time/60)} minute${crop.time>=120?"s":""} after planting; leave it here while you use other pages, then harvest its rewards.`;});
+    document.querySelectorAll(".stat-row").forEach(row=>{const label=row.querySelector("span")?.textContent||"Game statistic";const explanations={"Tsoureki this run":"Loaves earned since your last ascension.","All-time tsoureki":"Loaves earned across every run; this does not reset on ascension.","Current production":"Automatic loaves produced each second, before manual clicks.","Click power":"Loaves earned from one manual click.","Total clicks":"Number of times you have clicked the large tsoureki.","Buildings":"Total producers owned across all producer types.","Upgrades purchased":"Ordinary upgrades bought in this run.","Achievements":"Goals completed out of the total available.","Garden harvests":"Crops collected from the garden.","Igna Legends":"Permanent prestige currency earned through ascension.","Xisia":"Currency used to trade market goods and cast spells.","Local save":"Time progress was last saved in this browser."};row.dataset.tooltip=explanations[label]||"A saved statistic for your bakery.";});
+  }
+  let activeTooltipTarget=null;
+  let pendingTooltipTarget=null,activeTooltipText="",pendingTooltipText="",tooltipTimer=0,pointerX=0,pointerY=0;
+  function targetUnderPointer(text){const el=document.elementFromPoint(pointerX,pointerY)?.closest?.("[data-tooltip]");return el?.dataset.tooltip===text?el:null;}
+  function positionTooltip(target,x,y){const bubble=$("tooltip"),rect=target.getBoundingClientRect();bubble.textContent=target.dataset.tooltip;bubble.hidden=false;const left=x==null?rect.left+rect.width/2:x+14;const top=y==null?rect.bottom+8:y+14;bubble.style.left=`${Math.max(8,Math.min(window.innerWidth-bubble.offsetWidth-8,left))}px`;bubble.style.top=`${Math.max(8,Math.min(window.innerHeight-bubble.offsetHeight-8,top))}px`;target.setAttribute("aria-describedby","tooltip");activeTooltipTarget=target;activeTooltipText=target.dataset.tooltip;}
+  function reconcileTooltipAfterRender(){if(pendingTooltipTarget&&!pendingTooltipTarget.isConnected){pendingTooltipTarget=targetUnderPointer(pendingTooltipText);if(!pendingTooltipTarget)cancelTooltipDelay();}if(activeTooltipTarget&&!activeTooltipTarget.isConnected){const replacement=targetUnderPointer(activeTooltipText);if(replacement)positionTooltip(replacement,pointerX,pointerY);else hideTooltip();}}
+  function cancelTooltipDelay(target){if(target&&pendingTooltipTarget!==target)return;clearTimeout(tooltipTimer);tooltipTimer=0;pendingTooltipTarget=null;pendingTooltipText="";}
+  function hideTooltip(target){if(target&&activeTooltipTarget!==target)return;activeTooltipTarget?.removeAttribute("aria-describedby");activeTooltipTarget=null;activeTooltipText="";$("tooltip").hidden=true;}
+  function scheduleTooltip(target,x,y,delay=1800){if(!target?.dataset.tooltip)return;pointerX=x??pointerX;pointerY=y??pointerY;if(pendingTooltipTarget===target||activeTooltipTarget===target)return;cancelTooltipDelay();hideTooltip();pendingTooltipTarget=target;pendingTooltipText=target.dataset.tooltip;const text=pendingTooltipText;tooltipTimer=setTimeout(()=>{if(pendingTooltipText!==text)return;const hovered=targetUnderPointer(text)|| (target.isConnected?target:null);pendingTooltipTarget=null;pendingTooltipText="";if(hovered)positionTooltip(hovered,pointerX,pointerY);},delay);}
+  document.addEventListener("pointerover",e=>{pointerX=e.clientX;pointerY=e.clientY;const target=e.target.closest?.("[data-tooltip]");if(target)scheduleTooltip(target,e.clientX,e.clientY);});
+  document.addEventListener("pointermove",e=>{pointerX=e.clientX;pointerY=e.clientY;if(pendingTooltipTarget?.contains(e.target))return;if(activeTooltipTarget?.contains(e.target))positionTooltip(activeTooltipTarget,e.clientX,e.clientY);});
+  document.addEventListener("pointerout",e=>{const target=e.target.closest?.("[data-tooltip]");if(!target||!target.isConnected||target.contains(e.relatedTarget))return;cancelTooltipDelay(target);hideTooltip(target);});
+  document.addEventListener("focusin",e=>{const target=e.target.closest?.("[data-tooltip]");if(target)scheduleTooltip(target,null,null,450);});
+  document.addEventListener("focusout",e=>{const target=e.target.closest?.("[data-tooltip]");if(target){cancelTooltipDelay(target);hideTooltip(target);}});
+  function configureTooltips(){const tips={"garden-upgrade":"Spend tsoureki to add another garden plot.","ascend-button":"Start a fresh run for the Igna Legends shown here. This resets current tsoureki, producers, ordinary upgrades, garden, and Xisia; achievements, all-time totals, Legends, and Igna Land upgrades remain.","number-format":"Switch between shortened amounts such as 1.2K and full numbers.","motion-toggle":"Reduce or restore the game's visual animations.","sound-toggle":"Turn the game's sound effects on or off.","sound-volume":"Adjust the volume of sound effects.","music-toggle":"Turn the optional background music on or off. Each time you switch it on, it starts a randomly chosen song.","music-volume":"Set background music volume. It starts low so it stays behind the game.","save-settings":"Save current progress and settings to this browser immediately.","reset-button":"Permanently erase this browser's local save and restart. Export a backup first if you want to keep it.","import-button":"Importing replaces your current local progress and settings. Only import a save file you trust; export a backup first if needed.","export-button":"Export downloads a file containing your game progress and settings. Keep it somewhere private.","special-event":"Click the golden tsoureki for a production boost and bonus loaves.","top-count":"Your current tsoureki balance. Spend it on producers and upgrades."};for(const [id,tip]of Object.entries(tips)){const el=$(id);if(el)el.dataset.tooltip=tip;}}
+
+  function renderTop(){ $("count").textContent=fmt(state.money);$("top-count").textContent=fmt(state.money);$("per-second").textContent=fmtRate(cps());$("click-power").textContent=fmt(clickPower());$("building-count").textContent=fmt(buildings.reduce((n,b)=>n+owned(b.id),0));$("active-buffs").textContent=Date.now()<state.spellUntil?`${spells.find(s=>s.id===state.spellType)?.name||"Arcane buff"} · ${Math.ceil((state.spellUntil-Date.now())/1000)}s`:Date.now()<state.buffUntil?`Golden Tsoureki · ${Math.ceil((state.buffUntil-Date.now())/1000)}s`:"No active buffs"; }
+  function renderBuildings(){const list=$("building-list");list.innerHTML=buildings.map(b=>{const amount=state.buyMode==="max"?buyMax(b):Number(state.buyMode);const actual=amount?price(b,amount):Infinity;return `<article class="building-row">${iconImg(b.image)}<div class="row-copy"><div class="building-title"><h3>${b.name}</h3><span class="building-owned">×${fmt(owned(b.id))}</span></div><p>${b.description} · ${fmtRate(b.cps)} per second each</p><div class="building-meta"><span class="building-rate">${fmtRate(b.cps)} / sec</span><div class="row-buy"><span>${amount?fmt(actual):"—"} tsoureki</span>${spriteButton(state.buyMode==="max"?`Buy ${amount||"max"}`:`Buy ${amount}`,`data-buy="${b.id}" ${amount&&state.money>=actual?"":"disabled"}`)}</div></div></div></article>`;}).join("");}
+  function buyMax(b){let n=0,total=0,own=owned(b.id);while(n<10000){const next=b.base*Math.pow(1.15,own+n);if(total+next>state.money)break;total+=next;n++;}return n;}
+  function upgradeAvailable(u){if(has(u.id))return false;if(u.req.building&&owned(u.req.building)<u.req.amount)return false;if(u.req.clicks&&state.clicks<u.req.clicks)return false;if(u.req.total&&state.totalBaked<u.req.total)return false;return true;}
+  function renderUpgradeOrbit(){
+    const orbit=$("upgrade-orbit");
+    const stage=$("clicker-stage");
+    const purchased=[
+      ...[...new Set(state.bought)].map(id=>upgrades.find(u=>u.id===id)).filter(Boolean),
+      ...[...new Set(state.legendBought||[])].map(id=>legendUpgrades.find(u=>u.id===id)).filter(Boolean).map(u=>({...u,image:"assets/wiki/ignas-sword.png"}))
+    ];
+    const signature=purchased.map(u=>u.id).join("|");
+    const perRing=10;
+    const ringCount=Math.ceil(purchased.length/perRing);
+    stage.dataset.orbitRings=String(ringCount);
+    const loafSize=Math.max(24,76-ringCount*8);
+    $("clicker").style.width=`${loafSize}%`;
+    $("clicker").style.height=`${loafSize}%`;
+    orbit.hidden=page!=="bakery"||purchased.length===0;
+    orbit.setAttribute("aria-label",`${purchased.length} purchased upgrade${purchased.length===1?"":"s"} orbiting the tsoureki`);
+    if(orbit.dataset.signature===signature)return;
+    orbit.dataset.signature=signature;
+    let tracks=[...orbit.children];
+    while(tracks.length<ringCount){const track=document.createElement("div");track.className="upgrade-orbit-track";orbit.append(track);tracks.push(track);}
+    while(tracks.length>ringCount){tracks.pop().remove();}
+    tracks.forEach((track,ring)=>{
+      const items=purchased.slice(ring*perRing,(ring+1)*perRing);
+      const radius=ringCount===1?43:18+(ring/(ringCount-1))*27;
+      const itemSize=Math.max(16,36-Math.max(0,ringCount-3)*4);
+      const duration=32+ring*4;
+      track.style.setProperty("--orbit-radius",`${radius}%`);
+      track.style.setProperty("--orbit-duration",`${duration}s`);
+      track.style.setProperty("--orbit-direction",ring%2?"reverse":"normal");
+      track.innerHTML=items.map((u,i)=>{
+        const angle=(360/items.length)*i-90;
+        const radians=angle*Math.PI/180;
+        const x=Math.cos(radians)*radius,y=Math.sin(radians)*radius;
+        const tip=`${u.name}. Purchased upgrade: ${u.description}`;
+        return `<span class="upgrade-orbit-item" role="img" tabindex="0" data-tooltip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip)}" style="--orbit-x:${x.toFixed(3)}%;--orbit-y:${y.toFixed(3)}%;--orbit-item-size:${itemSize}px"><img src="${escapeAttr(u.image)}" alt="" draggable="false"></span>`;
+      }).join("");
+    });
+  }
+  function renderUpgrades(){const arr=upgrades.filter(u=>(filter==="all"||u.type===filter)&&upgradeAvailable(u));$("upgrade-summary").textContent=`${state.bought.length} purchased · ${arr.length} available`;$("upgrade-list").innerHTML=arr.length?arr.map(u=>`<article class="upgrade-row">${iconImg(u.image)}<div class="row-copy"><h3>${u.name}</h3><p>${u.description}</p></div><div class="row-buy"><span>${fmt(u.cost)} tsoureki</span>${spriteButton("Buy upgrade",`data-upgrade="${u.id}" ${state.money>=u.cost?"":"disabled"}`)}</div></article>`).join(""):`<p class="empty-state">No available upgrades in this section yet. Keep baking.</p>`;}
+  function renderQuickBuy(){const list=$("quick-buy"),scroll=list.scrollTop;list.innerHTML=buildings.map(b=>{const amount=state.buyMode==="max"?buyMax(b):Number(state.buyMode);const total=amount?price(b,amount):Infinity;const tip=`${b.name}: ${b.description} Makes ${fmtRate(b.cps)} tsoureki per second each. You own ${fmt(owned(b.id))}.`;return `<article class="store-item" data-tooltip="${escapeAttr(tip)}">${iconImg(b.image)}<span class="store-item-copy">${b.name}<small>Owned ${fmt(owned(b.id))} · ${fmtRate(b.cps)} / sec</small></span>${spriteButton(amount?fmt(total):"—",`data-buy="${b.id}" ${amount&&state.money>=total?"":"disabled"}`,`Buy ${amount||"none"} ${b.name} for ${amount?fmt(total):"unavailable"} tsoureki. Each makes ${fmtRate(b.cps)} tsoureki per second.`)}</article>`;}).join("");list.scrollTop=scroll;}
+  function renderGarden(){const unlocked=owned("oven")>=10||state.garden.unlocked;state.garden.unlocked=unlocked;$("garden-level").textContent=state.garden.level;$("garden-harvests").textContent=state.garden.harvests;$("garden-status").textContent=unlocked?"Choose a seed for an empty plot. Harvest when it is ready.":"Unlock the garden by owning 10 Tsoureki Ovens.";$("garden-upgrade").disabled=!unlocked||state.money<50000*Math.pow(4,state.garden.level);$("garden-upgrade").textContent=`Add a garden plot · ${fmt(50000*Math.pow(4,state.garden.level))}`;$("garden-plots").innerHTML=state.garden.plots.map((plot,i)=>{if(plot){const crop=crops.find(c=>c.id===plot.id)||crops[0],ready=Date.now()>=plot.ready;return `<article class="garden-plot" data-crop="${crop.id}" data-ready="${ready}">${iconImg(crop.image)}<h3>${crop.name}</h3><p>${ready?"Ready to harvest":`Growing · ${Math.ceil((plot.ready-Date.now())/1000)}s`}</p>${spriteButton(ready?"Harvest":"Growing",`data-harvest="${i}" ${ready?"":"disabled"}`)}</article>`;}return `<article class="garden-plot"><h3>Empty plot ${i+1}</h3><p>Plant a crop to grow a production bonus.</p><div class="seed-list">${crops.map(c=>spriteButton(`${iconImg(c.image)} ${c.name} · ${fmt(c.cost)}`,`data-plant="${i}" data-crop="${c.id}" ${unlocked&&state.money>=c.cost?"":"disabled"}`)).join("")}</div></article>`;}).join("");}
+  function renderMarket(){const el=$("market-list");$("market-wallet").textContent=fmt(state.xisia);$("market-timer").textContent=Math.ceil(state.marketTick);el.innerHTML=marketGoods.map(g=>{let p=state.marketPrices[g.id]||g.base;let qty=state.holdings[g.id]||0;return `<article class="market-row">${iconImg(g.image)}<div class="row-copy"><h3>${g.name}</h3><p>Price ${fmt(p)} Xisia · Owned ${qty}</p></div><div class="row-buy">${spriteButton("Buy 1",`data-market-buy="${g.id}" ${state.xisia>=p?"":"disabled"}`)} ${spriteButton("Sell 1",`data-market-sell="${g.id}" ${qty?"":"disabled"}`)}</div></article>`;}).join("")+`<article class="market-row">${iconImg("assets/wiki/Bucketmilk.png")}<div class="row-copy"><h3>Exchange currency</h3><p>Trade 10,000 tsoureki for 1 Xisia token.</p></div><div class="row-buy">${spriteButton("Exchange",`data-exchange="1" ${state.money>=10000?"":"disabled"}`)}</div></article>`;}
+  function renderSpells(){$("spell-energy").textContent=fmt(state.xisia);$("spell-list").innerHTML=spells.map(s=>`<article class="spell-row">${iconImg(s.image)}<div class="row-copy"><h3>${s.name}</h3><p>${s.description}</p></div><div class="row-buy"><span>${s.cost} Xisia</span>${spriteButton("Cast spell",`data-spell="${s.id}" ${state.xisia>=s.cost?"":"disabled"}`)}</div></article>`).join("");}
+  function renderAchievements(){const got=state.achievements.length;$("achievement-summary").textContent=`${got} / ${achievements.length} unlocked`;$('achievement-list').innerHTML=achievements.map(a=>{const progress=a.progress(state),done=state.achievements.includes(a.id);return `<article class="achievement-row ${done?"earned":"locked"}">${iconImg(a.image)}<div class="row-copy"><h3>${a.name}${done?" ✓":""}</h3><p>${a.description}${done?"":` · ${fmt(progress)} / ${fmt(a.target)}`}</p></div></article>`;}).join("");}
+  function renderAscension(){
+    const factor=state.legendBought.includes("legacy_ascend")?1.25:1;
+    const gain=Math.floor(Math.sqrt(Math.max(0,state.runBaked/1e9))*factor);
+    const nextBase=Math.pow((gain+1)/factor,2)*1e9;
+    const previousBase=Math.pow(gain/factor,2)*1e9;
+    const progress=Math.max(0,Math.min(100,(state.runBaked-previousBase)/Math.max(1,nextBase-previousBase)*100));
+    $("legend-count").textContent=fmt(state.legends);
+    $("legend-earned-count").textContent=fmt(state.legendTotalEarned||0);
+    $("legend-gain").textContent=fmt(gain);
+    $("ascension-run-baked").textContent=fmt(state.runBaked);
+    $("ascension-next").textContent=`Next Legend at ${fmt(nextBase)} tsoureki baked this run · ${progress.toFixed(1)}% there`;
+    $("ascension-meter-fill").style.width=`${progress}%`;
+    $("ascend-button").disabled=gain<1;
+    $("ascend-button").textContent=gain?`Ascend to Igna Land · +${fmt(gain)} Legends`:`Ascend · need ${fmt(1e9/(factor*factor))} baked this run`;
+    $("ascension-meter").setAttribute("aria-valuenow",progress.toFixed(1));
+    const map=$("legend-upgrades"),signature=`${state.legendTotalEarned}|${state.legends}|${state.legendBought.join("|")}`;
+    if(map.dataset.signature===signature)return;
+    map.dataset.signature=signature;
+    const groups=[...new Set(legendUpgrades.map(u=>u.tier))];
+    map.innerHTML=groups.map(tier=>`<section class="legend-tier"><h3>${tier}</h3><div class="legend-map">${legendUpgrades.filter(u=>u.tier===tier).map(u=>{const bought=state.legendBought.includes(u.id),unlocked=(state.legendTotalEarned||0)>=u.unlock;const status=bought?"Owned":unlocked?`Cost · ${u.cost} Legends`:`Unlock at ${u.unlock} lifetime Legends`;return `<article class="legend-node ${bought?"purchased":""} ${unlocked?"":"locked"}">${iconImg(u.image,"legend-icon")}<div class="row-copy"><p class="legend-tier-label">${escapeAttr(u.tier)}</p><h4>${u.name}</h4><p>${u.description}</p><small>${status}</small></div>${spriteButton(bought?"Owned":unlocked?"Unlock":"Locked",`data-legend="${u.id}" ${bought||!unlocked||state.legends<u.cost?"disabled":""}`,`${u.name}. ${u.description} ${status}.`)}</article>`;}).join("")}</div></section>`).join("");
+  }
+  function renderStats(){const rows=[["Tsoureki this run",fmt(state.runBaked)],["All-time tsoureki",fmt(state.totalBaked)],["Current production",fmtRate(cps())+" / sec"],["Click power",fmt(clickPower())],["Total clicks",fmt(state.clicks)],["Buildings",fmt(buildings.reduce((n,b)=>n+owned(b.id),0))],["Upgrades this run",state.bought.length],["Upgrades across all runs",fmt(state.upgradesBoughtTotal||0)],["Achievements",`${state.achievements.length} / ${achievements.length}`],["Garden harvests this run",state.garden.harvests],["Ascensions",fmt(state.ascensions||0)],["Igna Legends available",fmt(state.legends)],["Igna Legends earned total",fmt(state.legendTotalEarned||0)],["Xisia",fmt(state.xisia)],["Local save",new Date(state.lastSaved).toLocaleString()]];$("stats-list").innerHTML=rows.map(([k,v])=>`<div class="stat-row"><span>${k}</span><strong>${v}</strong></div>`).join("");}
+  function renderOptions(){$("number-format").textContent=state.compact?"Compact numbers":"Full numbers";$("motion-toggle").textContent=state.reducedMotion?"On":"Off";$("sound-toggle").textContent=state.soundOn?"On":"Off";$("sound-volume").value=Math.round(state.soundVolume*100);$("music-toggle").textContent=state.musicOn?"On":"Off";$("music-volume").value=Math.round(state.musicVolume*100);}
+  function render(){document.body.classList.toggle("reduced-motion",state.reducedMotion);renderTop();renderUpgradeOrbit();const renderers={bakery:()=>renderQuickBuy(),buildings:renderBuildings,upgrades:renderUpgrades,garden:renderGarden,market:renderMarket,spellbook:renderSpells,achievements:renderAchievements,ascension:renderAscension,stats:renderStats,options:renderOptions};(renderers[page]||renderers.bakery)();enrichTooltips();reconcileTooltipAfterRender();}
+
+  function earned(amount){state.money+=amount;state.totalBaked+=amount;state.runBaked+=amount;}
+  function checkAchievements(){const unlocked=[];for(const a of achievements){if(state.achievements.includes(a.id))continue;if(a.progress(state)>=a.target){state.achievements.push(a.id);unlocked.push(a);}}if(unlocked.length){const names=unlocked.slice(0,3).map(a=>a.name).join(", ");notice(unlocked.length===1?`Achievement unlocked: ${names}`:`${unlocked.length} achievements unlocked: ${names}${unlocked.length>3?", and more":""}`);playSound("achievement");}}
+  function animateClicker(kind="click"){const btn=$("clicker"),className=kind==="purchase"?"purchase-pulse":"is-pressed";btn.classList.remove("is-pressed","purchase-pulse");void btn.offsetWidth;btn.classList.add(className);clearTimeout(btn.animationTimer);btn.animationTimer=setTimeout(()=>btn.classList.remove(className),kind==="purchase"?780:190);}
+  function click(event){const gain=clickPower();earned(gain);state.clicks++;playSound("click");animateClicker();if(!state.reducedMotion)particle(event.clientX,event.clientY);checkAchievements();renderTop();renderUpgradeOrbit();}
+  function particle(x,y){const stage=$("clicker-stage"),box=stage.getBoundingClientRect();for(let i=0;i<5;i++){const p=document.createElement("img");p.src=icon;p.className="crumb-particle";p.style.left=(x-box.left)+"px";p.style.top=(y-box.top)+"px";p.style.setProperty("--dx",`${(Math.random()-.5)*120}px`);p.style.setProperty("--dy",`${-35-Math.random()*90}px`);stage.appendChild(p);setTimeout(()=>p.remove(),850);}}
+  function purchaseFeedback(){playSound("purchase");if(!state.reducedMotion)animateClicker("purchase");}
+  function buyBuilding(id){const b=buildings.find(x=>x.id===id);if(!b)return;let n=state.buyMode==="max"?buyMax(b):Number(state.buyMode);if(!n||price(b,n)>state.money){notice("Not enough tsoureki.");return;}let cost=price(b,n);state.money-=cost;state.buildings[id]=owned(id)+n;purchaseFeedback();checkAchievements();render();save();}
+  function buyUpgrade(id){let u=upgrades.find(x=>x.id===id);if(!u||!upgradeAvailable(u)||state.money<u.cost)return;state.money-=u.cost;state.bought.push(id);state.upgradesBoughtTotal=(state.upgradesBoughtTotal||0)+1;purchaseFeedback();checkAchievements();render();save();}
+  function ascensionGain(){return Math.floor(Math.sqrt(Math.max(0,state.runBaked/1e9))*(state.legendBought.includes("legacy_ascend")?1.25:1));}
+  function ascend(){const gain=ascensionGain();if(gain<1)return;if(!confirm(`Ascend and start a new run? You will gain ${gain} Igna Legends. This resets your current tsoureki, producers, ordinary upgrades, garden, and Xisia. Achievements and Igna Land upgrades stay.`))return;const preserved={totalBaked:state.totalBaked,clicks:state.clicks,achievements:state.achievements,legends:state.legends+gain,legendTotalEarned:(state.legendTotalEarned||0)+gain,legendBought:state.legendBought,ascensions:(state.ascensions||0)+1,marketTrades:state.marketTrades||0,spellsCast:state.spellsCast||0,lifetimeHarvests:state.lifetimeHarvests||0,upgradesBoughtTotal:state.upgradesBoughtTotal||state.bought.length,soundOn:state.soundOn,soundVolume:state.soundVolume,musicAsked:state.musicAsked,musicOn:state.musicOn,musicVolume:state.musicVolume,compact:state.compact,reducedMotion:state.reducedMotion,buyMode:state.buyMode};state=fresh();Object.assign(state,preserved);if(state.legendBought.includes("legacy_start"))state.money=1000;if(state.legendBought.includes("legacy_oven"))state.buildings.oven=1;if(state.legendBought.includes("legacy_xisia"))state.xisia=5;if(state.legendBought.includes("legacy_garden")){state.garden.level=1;state.garden.unlocked=true;state.garden.plots.push(null);}if(state.legendBought.includes("legacy_slot"))state.garden.plots.push(null);checkAchievements();page="ascension";switchPage(page);notice(`You ascended and entered Igna Land with ${gain} new Legends. Your fresh run is ready; return to the Bakery when you're done here.`);save();}
+  function plant(plot,id){let crop=crops.find(c=>c.id===id);if(!crop||state.money<crop.cost)return;state.money-=crop.cost;state.garden.plots[plot]={id,ready:Date.now()+crop.time*1000};purchaseFeedback();render();save();}
+  function harvest(plot){let seed=state.garden.plots[plot];if(!seed||Date.now()<seed.ready)return;let crop=crops.find(c=>c.id===seed.id);state.garden.plots[plot]=null;state.garden.harvests++;state.lifetimeHarvests=(state.lifetimeHarvests||0)+1;earned(Math.max(100,cps()*30));state.garden.bonus=Math.min(1.5,(state.garden.bonus||0)+crop.bonus);state.xisia+=1;playSound("purchase");checkAchievements();notice(`${crop.name} harvested · +1 Xisia`);render();save();}
+  function marketTrade(gid,side){let g=marketGoods.find(x=>x.id===gid),p=state.marketPrices[gid]||g.base;state.holdings[gid]||=0;if(side==="buy"&&state.xisia>=p){state.xisia-=p;state.holdings[gid]++;}else if(side==="sell"&&state.holdings[gid]>0){state.holdings[gid]--;state.xisia+=p;}else return;playSound("purchase");state.marketTrades=(state.marketTrades||0)+1;checkAchievements();render();save();}
+  function cast(id){let s=spells.find(x=>x.id===id);if(!s||state.xisia<s.cost)return;state.xisia-=s.cost;if(id==="bounty")earned(cps()*900);else if(id==="meteor")earned(cps()*1800);else if(id==="fortune"){earned(cps()*120);state.spellType=id;state.spellUntil=Date.now()+20000;}else if(id==="harvest"){for(const plot of state.garden.plots)if(plot)plot.ready=Date.now();}else{const seconds={rush:30,hand:30,glaze:45,mousia:90,xisia:20}[id]||30;state.spellType=id;state.spellUntil=Date.now()+seconds*1000;}playSound("purchase");state.spellsCast=(state.spellsCast||0)+1;checkAchievements();render();save();}
+  function switchPage(id){if(!menuNames[id])return;cancelTooltipDelay();hideTooltip();page=id;state.activePage=id;document.querySelectorAll(".page").forEach(el=>{const active=el.dataset.view===id;el.hidden=!active;el.classList.toggle("active",active);});document.querySelectorAll(".page-tabs a").forEach(el=>{const active=el.dataset.page===id;el.setAttribute("aria-selected",String(active));if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");});render();}
+  function checkSpecial(){if(Date.now()>=state.eventAt){const el=$("special-event");el.hidden=false;state.eventAt=Date.now()+35000+Math.random()*55000;setTimeout(()=>{el.hidden=true;},12000);}}
+  function collectSpecial(){if($("special-event").hidden)return;$("special-event").hidden=true;state.buffUntil=Date.now()+45000;earned(Math.max(13,cps()*13));notice("Golden Tsoureki! Production doubled for 45 seconds.");render();save();}
+  function tick(){const now=Date.now();if(!state._tick)state._tick=now;let dt=Math.min(2,(now-state._tick)/1000);state._tick=now;let gain=cps()*dt;if(gain>0)earned(gain);state.marketTick-=dt;if(state.marketTick<=0){state.marketTick=60;for(const g of marketGoods)state.marketPrices[g.id]=Math.max(1,Math.round(g.base*(0.65+Math.random()*1.4)));}checkSpecial();checkAchievements();renderTop();if(page==="bakery")renderQuickBuy();else if(page==="market")renderMarket();else if(page==="garden")renderGarden();else if(page==="buildings")renderBuildings();else if(page==="upgrades")renderUpgrades();else if(page==="spellbook")renderSpells();else if(page==="achievements")renderAchievements();else if(page==="ascension")renderAscension();else if(page==="stats")renderStats();reconcileTooltipAfterRender();if(now-(state._autosave||0)>15000){state._autosave=now;save();}}
+
+  document.addEventListener("click",e=>{
+    const pageLink=e.target.closest("[data-page]");if(pageLink){e.preventDefault();switchPage(pageLink.dataset.page);return;}
+    const target=e.target.closest("button");if(!target)return;
+    if(target.dataset.musicChoice){state.musicAsked=true;state.musicOn=target.dataset.musicChoice==="on";$("music-prompt").close();if(state.musicOn)startMusic(true);renderOptions();save();return;}
+    if(target.dataset.explainPage){const id=target.dataset.explainPage;$("page-help-title").textContent=`${menuNames[id]} explained`;$("page-help-text").textContent=pageExplanations[id]||"This page is part of your bakery game.";const faq=$("page-help-faq");faq.replaceChildren();for(const [question,answer]of pageHelpQuestions[id]||[]){const details=document.createElement("details"),summary=document.createElement("summary"),paragraph=document.createElement("p");details.className="page-help-question";summary.textContent=question;paragraph.textContent=answer;details.append(summary,paragraph);faq.append(details);}$("page-help").showModal();playSound("menu");return;}
+    if(target.matches(".amount-button")){state.buyMode=target.dataset.amount;document.querySelectorAll(".amount-button").forEach(x=>x.classList.toggle("active",x===target));render();return;}
+    if(target.matches(".upgrade-filter")){filter=target.dataset.filter;document.querySelectorAll(".upgrade-filter").forEach(x=>x.classList.toggle("active",x===target));renderUpgrades();return;}
+    if(target.id==="clicker"){click(e);return;} if(target.id==="special-event"){collectSpecial();return;}
+    if(target.dataset.buy)buyBuilding(target.dataset.buy);if(target.dataset.upgrade)buyUpgrade(target.dataset.upgrade);if(target.dataset.plant)plant(Number(target.dataset.plant),target.dataset.crop);if(target.dataset.harvest)harvest(Number(target.dataset.harvest));if(target.dataset.marketBuy)marketTrade(target.dataset.marketBuy,"buy");if(target.dataset.marketSell)marketTrade(target.dataset.marketSell,"sell");if(target.dataset.spell)cast(target.dataset.spell);
+    if(target.dataset.exchange){state.money-=10000;state.xisia++;state.marketTrades=(state.marketTrades||0)+1;purchaseFeedback();checkAchievements();render();save();}
+    if(target.dataset.legend){let u=legendUpgrades.find(x=>x.id===target.dataset.legend);if(u&&state.legends>=u.cost&&(state.legendTotalEarned||0)>=u.unlock&&!state.legendBought.includes(u.id)){state.legends-=u.cost;state.legendBought.push(u.id);purchaseFeedback();checkAchievements();render();save();}}
+    if(target.id==="garden-upgrade"){let cost=50000*Math.pow(4,state.garden.level);if(state.money>=cost){state.money-=cost;state.garden.level++;if(state.garden.plots.length<2+state.garden.level)state.garden.plots.push(null);purchaseFeedback();checkAchievements();render();save();}}
+    if(target.id==="ascend-button")ascend();
+    if(target.id==="number-format"){state.compact=!state.compact;target.textContent=state.compact?"Compact numbers":"Full numbers";render();save();}
+    if(target.id==="motion-toggle"){state.reducedMotion=!state.reducedMotion;target.textContent=state.reducedMotion?"On":"Off";render();save();}
+    if(target.id==="sound-toggle"){state.soundOn=!state.soundOn;render();playSound("menu");save();}
+    if(target.id==="music-toggle"){state.musicAsked=true;state.musicOn=!state.musicOn;if(state.musicOn)startMusic(true);else stopMusic();renderOptions();save();}
+    if(target.id==="save-settings"){save();notice("Settings and game progress saved in this browser.");}
+    if(target.id==="export-button"&&confirm("Export a copy of your save? The file contains your game progress and settings. Keep it somewhere private, especially if you share this device.")){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="igna-tsoureki-save.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice("Save exported as JSON.");}
+    if(target.id==="import-button")$("import-file").click();
+    if(target.id==="reset-button"&&confirm("Erase this browser's local game save and start over?")){localStorage.removeItem(SAVE_KEY);stopMusic();state=fresh();page="bakery";switchPage(page);$("music-prompt").showModal();save();}
+  });
+  $("import-file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const validBuildings=data?.buildings&&typeof data.buildings==="object"&&!Array.isArray(data.buildings);const validBought=data?.bought===undefined||Array.isArray(data.bought)||(data.bought&&typeof data.bought==="object"&&!Array.isArray(data.bought));if(!data||typeof data!=="object"||!Number.isFinite(data.money)||data.money<0||!validBuildings||!validBought)throw new Error("Invalid save");if(confirm("WARNING: Importing this file replaces the current progress and settings in this browser. This cannot be undone unless you have an exported backup. Only import a save file you trust. Continue?")){localStorage.setItem(SAVE_KEY,JSON.stringify(data));load();page="bakery";switchPage(page);notice("Save imported.");}}catch(err){notice("That file is not a valid game save.");}e.target.value="";});
+  $("sound-volume").addEventListener("input",e=>{state.soundVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));save();});
+  $("music-volume").addEventListener("input",e=>{state.musicVolume=Math.max(0,Math.min(1,Number(e.target.value)/100));applyMusicVolume();save();});
+  $("page-help").addEventListener("click",e=>{if(e.target===$("page-help"))$("page-help").close();});
+  document.querySelector(".page-tabs").addEventListener("click",()=>playSound("menu"));
+  installPageExplainers();configureTooltips();load();page=state.activePage||"bakery";switchPage(page);renderTop();applyMusicVolume();if(!state.musicAsked){$("music-prompt").showModal();}else if(state.musicOn){startMusic(true);}ticker=setInterval(tick,1000);save();
+})();

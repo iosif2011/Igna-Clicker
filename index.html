@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#21120d">
+    <meta name="description" content="A sprite-based Igna-themed tsoureki clicker.">
+    <title>Igna's Tsoureki Clicker</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="game">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">THE VERY SERIOUS IGNA GAME</p>
+          <h1>Tsoureki Clicker</h1>
+        </div>
+        <div class="top-count" data-tooltip="Your current tsoureki balance. Spend it on bakery producers and upgrades."><img src="assets/clicker/tsoureki.png" alt=""><span id="top-count">0</span></div>
+      </header>
+
+      <nav class="page-tabs" aria-label="Game pages" role="tablist">
+        <a id="page-tabs-bakery" href="#bakery" data-page="bakery" role="tab" aria-controls="page-bakery">Bakery</a><a id="page-tabs-buildings" href="#buildings" data-page="buildings" role="tab" aria-controls="page-buildings">Buildings</a>
+        <a id="page-tabs-upgrades" href="#upgrades" data-page="upgrades" role="tab" aria-controls="page-upgrades">Upgrades</a><a id="page-tabs-garden" href="#garden" data-page="garden" role="tab" aria-controls="page-garden">Garden</a>
+        <a id="page-tabs-market" href="#market" data-page="market" role="tab" aria-controls="page-market">Market</a><a id="page-tabs-spellbook" href="#spellbook" data-page="spellbook" role="tab" aria-controls="page-spellbook">Spellbook</a>
+        <a id="page-tabs-achievements" href="#achievements" data-page="achievements" role="tab" aria-controls="page-achievements">Achievements</a><a id="page-tabs-ascension" href="#ascension" data-page="ascension" role="tab" aria-controls="page-ascension">Igna Land</a>
+        <a id="page-tabs-stats" href="#stats" data-page="stats" role="tab" aria-controls="page-stats">Stats</a><a id="page-tabs-options" href="#options" data-page="options" role="tab" aria-controls="page-options">Settings</a>
+      </nav>
+
+      <section class="page active" id="page-bakery" data-view="bakery" role="tabpanel" aria-labelledby="page-tabs-bakery">
+        <div class="bakery-layout">
+          <section class="clicker-column" aria-label="Tsoureki clicker">
+            <p class="eyebrow">YOUR TSOUREKI</p>
+            <p class="counter" id="count" aria-live="polite">0</p>
+            <p class="rate"><span id="per-second">0</span> tsoureki per second</p>
+            <div class="clicker-stage" id="clicker-stage">
+              <button class="clicker" id="clicker" type="button" aria-label="Click the tsoureki">
+                <img class="tsoureki-art" src="assets/clicker/tsoureki.png" alt="Tsoureki" draggable="false">
+              </button>
+              <div class="upgrade-orbit" id="upgrade-orbit" aria-label="Purchased upgrades orbiting the tsoureki"></div>
+              <div class="particles" id="particles" aria-hidden="true"></div>
+              <button class="special-event" id="special-event" type="button" aria-label="Special event" data-tooltip="Click the golden tsoureki for a production boost and bonus loaves." hidden>
+                <img id="special-event-image" src="assets/clicker/tsoureki.png" alt="" draggable="false">
+              </button>
+            </div>
+            <p class="hint">Click the tsoureki to collect more.</p>
+          </section>
+          <aside class="bakery-side">
+            <p class="eyebrow">YOUR BAKERY</p>
+            <p data-tooltip="Tsoureki gained each time you click the large loaf."><strong id="click-power">1</strong> per click</p>
+            <p data-tooltip="The total number of automated producers you own."><strong id="building-count">0</strong> producers</p>
+            <p id="active-buffs" data-tooltip="Temporary effects currently helping your bakery.">No active buffs</p>
+            <h2>Store</h2>
+            <div class="quick-buy" id="quick-buy"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-buildings" data-view="buildings" role="tabpanel" aria-labelledby="page-tabs-buildings" hidden>
+        <div class="page-heading"><div><p class="eyebrow">AUTOMATE THE BAKERY</p><h2>Producer Catalogue</h2></div><p>Browse every bakery producer, see what it makes, and choose how many to add.</p></div>
+        <div class="buy-modes" id="buy-modes" aria-label="Building purchase amount">
+          <button class="sprite-button amount-button active" data-amount="1" type="button">Buy 1</button>
+          <button class="sprite-button amount-button" data-amount="10" type="button">Buy 10</button>
+          <button class="sprite-button amount-button" data-amount="100" type="button">Buy 100</button>
+          <button class="sprite-button amount-button" data-amount="max" type="button">Buy max</button>
+        </div>
+        <div class="building-list" id="building-list"></div>
+      </section>
+
+      <section class="page" id="page-upgrades" data-view="upgrades" role="tabpanel" aria-labelledby="page-tabs-upgrades" hidden>
+        <div class="page-heading"><div><p class="eyebrow">MAKE EVERY CRUMB COUNT</p><h2>Upgrades</h2></div><p id="upgrade-summary">0 purchased</p></div>
+        <div class="subtabs" id="upgrade-filters">
+          <button class="sprite-button upgrade-filter active" data-filter="all" type="button">All</button>
+          <button class="sprite-button upgrade-filter" data-filter="click" type="button">Click</button>
+          <button class="sprite-button upgrade-filter" data-filter="building" type="button">Buildings</button>
+          <button class="sprite-button upgrade-filter" data-filter="synergy" type="button">Synergy</button>
+          <button class="sprite-button upgrade-filter" data-filter="season" type="button">Research</button>
+        </div>
+        <div class="upgrade-list" id="upgrade-list"></div>
+      </section>
+
+      <section class="page" id="page-garden" data-view="garden" role="tabpanel" aria-labelledby="page-tabs-garden" hidden>
+        <div class="page-heading"><div><p class="eyebrow">GROW SOMETHING QUESTIONABLE</p><h2>Tsoureki Garden</h2></div><p>Plant strange crops, wait, then harvest a bonus.</p></div>
+        <p>Garden level <strong id="garden-level">0</strong> · Harvested <strong id="garden-harvests">0</strong> times</p>
+        <div class="garden-plots" id="garden-plots"></div>
+        <div class="garden-actions">
+          <button class="sprite-button" id="garden-upgrade" type="button">Improve garden</button>
+          <span id="garden-status">Unlock the garden by owning 10 Tsoureki Ovens.</span>
+        </div>
+      </section>
+
+      <section class="page" id="page-market" data-view="market" role="tabpanel" aria-labelledby="page-tabs-market" hidden>
+        <div class="page-heading"><div><p class="eyebrow">BUY LOW, SELL QUESTIONABLY</p><h2>Xisia Market</h2></div><p>Prices change every minute. Xisia buys market goods and spells.</p></div>
+        <p>Xisia balance: <strong id="market-wallet">0</strong> · Prices update in <strong id="market-timer">60</strong>s</p>
+        <div class="market-list" id="market-list"></div>
+      </section>
+
+      <section class="page" id="page-spellbook" data-view="spellbook" role="tabpanel" aria-labelledby="page-tabs-spellbook" hidden>
+        <div class="page-heading"><div><p class="eyebrow">IGNAcraft</p><h2>Spellbook</h2></div><p>Spend Xisia to bend bakery rules for a short time.</p></div>
+        <p>Xisia available: <strong id="spell-energy">0</strong></p>
+        <div class="spell-list" id="spell-list"></div>
+      </section>
+
+      <section class="page" id="page-achievements" data-view="achievements" role="tabpanel" aria-labelledby="page-tabs-achievements" hidden>
+        <div class="page-heading"><div><p class="eyebrow">PROOF THAT THIS WAS A GOOD IDEA</p><h2>Achievements</h2></div><p id="achievement-summary">0 / 0 unlocked</p></div>
+        <div class="achievement-list" id="achievement-list"></div>
+      </section>
+
+      <section class="page igna-land-page" id="page-ascension" data-view="ascension" role="tabpanel" aria-labelledby="page-tabs-ascension" hidden>
+        <div class="page-heading"><div><p class="eyebrow">THE PRESTIGE REALM</p><h2>Igna Land</h2></div><p>Your permanent home between runs. Spend Igna Legends on upgrades in the constellation map.</p></div>
+        <section class="ascension-hero" aria-label="Ascension progress">
+          <div class="ascension-hero-icon"><img src="assets/wiki/New_Projectdsda.png" alt="Tsoureki Portal"></div>
+          <div class="ascension-hero-copy"><p class="eyebrow">NEXT ASCENSION</p><h3>Turn this run into permanent power</h3>
+            <p>This run has baked <strong id="ascension-run-baked">0</strong> tsoureki. Earn one Legend per square-root step: 1 at 1 billion baked, 2 at 4 billion, 3 at 9 billion. Star Map adds a 25% bonus.</p>
+            <div class="ascension-meter" id="ascension-meter" role="progressbar" aria-label="Progress to the next Igna Legend" aria-valuemin="0" aria-valuemax="100"><span id="ascension-meter-fill"></span></div>
+            <p class="ascension-next" id="ascension-next">Next Legend at 1B tsoureki baked this run.</p>
+            <div class="ascension-reward"><span>Ascend now</span><strong>+<b id="legend-gain">0</b> Igna Legends</strong></div>
+            <button class="sprite-button" id="ascend-button" type="button">Ascend · need at least 1B baked this run</button>
+            <button class="sprite-button land-return" type="button" data-page="bakery">Return to the Bakery</button>
+          </div>
+          <aside class="legend-wallet"><span>Available</span><strong id="legend-count">0</strong><small>Igna Legends</small><hr><span>Earned across all runs</span><strong class="legend-lifetime" id="legend-earned-count">0</strong></aside>
+        </section>
+        <div class="ascension-rules"><strong>What gets reset?</strong><span>Current tsoureki, producers, ordinary upgrades, garden, and Xisia.</span><strong>What stays?</strong><span>Achievements, all-time baking, clicks, Igna Legends, and every Igna Land upgrade. Each Legend adds 5% automatic production (10% with Legendary Lineage).</span></div>
+        <div class="legend-map-heading"><div><p class="eyebrow">PERMANENT UPGRADES</p><h3>The Igna Constellations</h3></div><p>Nodes unlock as you earn Legends. Buy them once; their power survives every future ascension.</p></div>
+        <div id="legend-upgrades" class="legend-constellations"></div>
+      </section>
+
+      <section class="page" id="page-stats" data-view="stats" role="tabpanel" aria-labelledby="page-tabs-stats" hidden>
+        <div class="page-heading"><div><p class="eyebrow">THE NUMBERS BEHIND THE BREAD</p><h2>Stats</h2></div></div>
+        <div id="stats-list" class="stats-list"></div>
+      </section>
+
+      <section class="page" id="page-options" data-view="options" role="tabpanel" aria-labelledby="page-tabs-options" hidden>
+        <div class="page-heading"><div><p class="eyebrow">MAKE YOUR BAKERY YOURS</p><h2>Settings</h2></div></div>
+        <div class="option-row"><span>Number display</span><button class="sprite-button" id="number-format" type="button">Compact numbers</button></div>
+        <div class="option-row"><span>Reduced motion</span><button class="sprite-button" id="motion-toggle" type="button">Off</button></div>
+        <div class="option-row"><span>Sound effects</span><button class="sprite-button" id="sound-toggle" type="button">On</button></div>
+        <div class="option-row"><label for="sound-volume">Sound volume</label><input id="sound-volume" type="range" min="0" max="100" value="45" aria-label="Sound volume"></div>
+        <div class="option-row"><span>Background music</span><button class="sprite-button" id="music-toggle" type="button">Off</button></div>
+        <div class="option-row"><label for="music-volume">Music volume</label><input id="music-volume" type="range" min="0" max="100" value="18" aria-label="Background music volume"></div>
+        <p class="save-warning" role="note">Exported files contain your progress and settings. Import replaces this browser’s current save; keep a backup if you may want to restore it.</p>
+        <div class="option-row"><span>Save file</span><div class="settings-actions"><button class="sprite-button" id="export-button" type="button">Export save</button><button class="sprite-button" id="import-button" type="button">Import save</button></div></div>
+        <div class="option-row"><span>Settings and progress</span><span>Saved automatically in this browser.</span></div>
+        <div class="option-row"><span>Save settings now</span><button class="sprite-button" id="save-settings" type="button">Save now</button></div>
+        <div class="option-row"><span>Erase local progress</span><button class="sprite-button danger-button" id="reset-button" type="button">Reset game</button></div>
+      </section>
+
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <footer><span>Igna lore clicker · Local save enabled</span><span id="save-time"></span></footer>
+      <div id="tooltip" class="game-tooltip" role="tooltip" hidden></div>
+      <dialog class="page-help" id="page-help" aria-labelledby="page-help-title">
+        <form method="dialog"><button class="sprite-button page-help-close" aria-label="Close page explanation">Close</button></form>
+        <h2 id="page-help-title">Page help</h2>
+        <p id="page-help-text"></p>
+        <div id="page-help-faq" class="page-help-faq"></div>
+      </dialog>
+      <dialog class="page-help music-prompt" id="music-prompt" aria-labelledby="music-prompt-title">
+        <h2 id="music-prompt-title">Play background music?</h2>
+        <p>Would you like music while you bake? We recommend leaving it off. You can turn it on or change its low volume any time in Settings.</p>
+        <div class="music-prompt-actions"><button class="sprite-button" type="button" data-music-choice="off">Keep music off (recommended)</button><button class="sprite-button" type="button" data-music-choice="on">Turn music on</button></div>
+      </dialog>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
