@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Igna's Tsoureki Clicker",
+  "short_name": "Tsoureki Clicker",
+  "description": "Bake tsoureki in the Igna clicker game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#21120d",
+  "theme_color": "#21120d",
+  "icons": [
+    {
+      "src": "assets/clicker/tsoureki.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
