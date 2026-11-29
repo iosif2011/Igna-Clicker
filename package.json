@@ -1,0 +1,46 @@
+{
+  "name": "igna-tsoureki-clicker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Igna's Tsoureki Clicker desktop and Android builds",
+  "main": "electron-main.cjs",
+  "scripts": {
+    "build:web": "node scripts/prepare-web.mjs",
+    "android:add": "cap add android",
+    "build:apk": "node scripts/build-apk.mjs",
+    "build:exe": "electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.igna.tsourekiclicker",
+    "productName": "Igna Tsoureki Clicker",
+    "asar": true,
+    "files": [
+      "electron-main.cjs",
+      "index.html",
+      "game.js",
+      "style.css",
+      "manifest.webmanifest",
+      "pwa.js",
+      "service-worker.js",
+      "assets/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": ["portable"]
+    },
+    "portable": {
+      "artifactName": "Igna-Tsoureki-Clicker-${version}-Windows-Portable.exe"
+    }
+  }
+}
