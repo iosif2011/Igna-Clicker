@@ -10,7 +10,8 @@
     "build:android-icons": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#18303b'",
     "android:add": "cap add android",
     "build:apk": "node scripts/build-apk.mjs",
-    "build:exe": "npm run build:icons && electron-builder --win portable --x64"
+    "build:exe": "npm run build:icons && electron-builder --win portable --x64",
+    "build:installer": "npm run build:icons && electron-builder --win nsis --x64"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
@@ -43,11 +44,19 @@
     "win": {
       "icon": "assets/app-icon.ico",
       "target": [
-        "portable"
+        "portable",
+        "nsis"
       ]
     },
     "portable": {
       "artifactName": "Igna-Tsoureki-Clicker-${version}-Windows-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Igna-Tsoureki-Clicker-${version}-Windows-Setup.exe"
     }
   }
 }
