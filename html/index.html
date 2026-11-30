@@ -27,6 +27,7 @@
         <a id="page-tabs-bakery" href="#bakery" data-page="bakery" role="tab" aria-controls="page-bakery">Bakery</a><a id="page-tabs-buildings" href="#buildings" data-page="buildings" role="tab" aria-controls="page-buildings">Buildings</a>
         <a id="page-tabs-upgrades" href="#upgrades" data-page="upgrades" role="tab" aria-controls="page-upgrades">Upgrades</a><a id="page-tabs-garden" href="#garden" data-page="garden" role="tab" aria-controls="page-garden">Garden</a>
         <a id="page-tabs-market" href="#market" data-page="market" role="tab" aria-controls="page-market">Market</a><a id="page-tabs-workshop" href="#workshop" data-page="workshop" role="tab" aria-controls="page-workshop">Workshop</a>
+        <a id="page-tabs-casino" href="#casino" data-page="casino" role="tab" aria-controls="page-casino">Casino</a>
         <a id="page-tabs-spellbook" href="#spellbook" data-page="spellbook" role="tab" aria-controls="page-spellbook">Spellbook</a>
         <a id="page-tabs-achievements" href="#achievements" data-page="achievements" role="tab" aria-controls="page-achievements">Achievements</a><a id="page-tabs-ascension" href="#ascension" data-page="ascension" role="tab" aria-controls="page-ascension">Igna Land</a>
         <a id="page-tabs-stats" href="#stats" data-page="stats" role="tab" aria-controls="page-stats">Stats</a><a id="page-tabs-options" href="#options" data-page="options" role="tab" aria-controls="page-options">Settings</a>
@@ -108,6 +109,18 @@
         <h3 class="workshop-section-title">Forged relics</h3><div class="relic-list" id="relic-list"></div>
       </section>
 
+      <section class="page casino-page" id="page-casino" data-view="casino" role="tabpanel" aria-labelledby="page-tabs-casino" hidden>
+        <div class="page-heading"><div><p class="eyebrow">THE HOUSE OF DOUGH</p><h2>Tsoureki Casino</h2></div><p>Three quick games. Wagers use tsoureki from this save only; they never count as baked for upgrades or ascension.</p></div>
+        <div class="casino-summary"><span>Balance <strong id="casino-wallet">0</strong> tsoureki</span><span>Games <strong id="casino-plays">0</strong></span><span>Net winnings <strong id="casino-net">0</strong></span></div>
+        <div class="casino-wager"><label for="casino-bet">Wager</label><input id="casino-bet" type="number" min="10" step="1" value="100" inputmode="numeric"><span>tsoureki</span></div>
+        <div class="casino-tables">
+          <article class="casino-table"><h3>Coin Toss</h3><p>Pick a side. Win chance is 48% (49.5% with Lucky Crumb). A win returns 1.95× your wager.</p><div class="casino-actions"><button class="sprite-button" type="button" data-casino-play="coin" data-casino-choice="heads">Heads</button><button class="sprite-button" type="button" data-casino-play="coin" data-casino-choice="tails">Tails</button></div></article>
+          <article class="casino-table"><h3>High or Low</h3><p>Guess whether the roll is 1–47 or 54–100. The middle numbers lose. A win returns 1.95×.</p><div class="casino-actions"><button class="sprite-button" type="button" data-casino-play="dice" data-casino-choice="low">Low</button><button class="sprite-button" type="button" data-casino-play="dice" data-casino-choice="high">High</button></div></article>
+          <article class="casino-table"><h3>Tsoureki Slots</h3><p>Two matching symbols return 1.3×; three matching symbols return 7×. Golden Payline improves both prizes.</p><div class="casino-actions"><button class="sprite-button" type="button" data-casino-play="slots">Spin the slots</button></div></article>
+        </div>
+        <p class="casino-result" id="casino-result" role="status" aria-live="polite">Choose a table and place a tsoureki wager.</p>
+      </section>
+
       <section class="page" id="page-spellbook" data-view="spellbook" role="tabpanel" aria-labelledby="page-tabs-spellbook" hidden>
         <div class="page-heading"><div><p class="eyebrow">IGNAcraft</p><h2>Spellbook</h2></div><p>Spend Xisia to bend bakery rules for a short time.</p></div>
         <p>Xisia available: <strong id="spell-energy">0</strong></p>
@@ -154,7 +167,7 @@
         <div class="option-row"><span>Game guide</span><a class="sprite-button guide-button" href="GAME-GUIDE.html">Open the guide</a></div>
         <div class="option-row"><span>Igna Wiki</span><a class="sprite-button guide-button" href="https://igna.fandom.com/wiki/%CE%99%CE%B3%CE%BD%CE%AC_Wiki" target="_blank" rel="noopener noreferrer">Visit the Wiki</a></div>
         <section class="code-console" aria-labelledby="code-console-title">
-          <h3 id="code-console-title">Secret code bakery</h3><p>Enter a code for a one-time surprise. Some help; a few bring harmless bakery trouble.</p>
+          <h3 id="code-console-title">Secret code bakery</h3><p>Enter a reusable code for a surprise. Some help; a few bring harmless bakery trouble.</p>
           <label for="secret-code">Code</label><div class="code-entry"><input id="secret-code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER A CODE"><button class="sprite-button" id="redeem-code" type="button">Redeem</button></div>
           <p class="code-result" id="code-result" role="status" aria-live="polite"></p>
         </section>

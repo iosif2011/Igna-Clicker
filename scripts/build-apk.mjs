@@ -33,5 +33,6 @@ run(process.platform === "win32" ? "gradlew.bat" : "./gradlew", ["assembleReleas
 
 const output = path.join(root, "mobile", "dist");
 await mkdir(output, { recursive: true });
-await copyFile(path.join(root, "mobile", "android", "app", "build", "outputs", "apk", "release", "app-release.apk"), path.join(output, "Igna-Tsoureki-Clicker-1.5.0-Android.apk"));
-console.log(`APK ready: ${path.join(output, "Igna-Tsoureki-Clicker-1.5.0-Android.apk")}`);
+const apk = path.join(output, "Igna-Tsoureki-Clicker-1.6.0-Android.apk");
+await copyFile(path.join(root, "mobile", "android", "app", "build", "outputs", "apk", "release", "app-release.apk"), apk);
+console.log(`APK ready: ${apk}`);

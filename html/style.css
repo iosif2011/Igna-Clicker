@@ -449,7 +449,23 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   .row-copy p,.recipe-card p,.recipe-card small,.relic-card small { font-size:clamp(.72rem,3vw,.84rem); line-height:1.35; }
   .row-buy { flex-wrap:wrap; gap:5px; }
   .option-row { grid-template-columns:minmax(0,1fr) auto; }
+  .page-tabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .page-tabs a { min-height:38px; font-size:clamp(.62rem,2.8vw,.78rem); letter-spacing:0; }
 }
+
+.casino-summary { display:flex; flex-wrap:wrap; justify-content:space-around; gap:10px; margin:12px 0; padding:14px; border:1px solid #d7a45377; border-radius:10px; background:#0d1e28; }
+.casino-summary span { color:var(--muted); }
+.casino-summary strong { margin-left:5px; color:var(--gold); }
+.casino-wager { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:12px 0; color:var(--ink); }
+.casino-wager input { width:min(220px,55vw); min-height:42px; padding:8px 10px; border:1px solid #b58aed88; border-radius:8px; background:#101923; color:var(--ink); font:inherit; }
+.casino-tables { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.casino-table { display:flex; min-width:0; flex-direction:column; gap:8px; padding:16px; border:1px solid #b58aed66; border-radius:12px; background:linear-gradient(145deg,#292746e8,#142832); }
+.casino-table h3 { margin:0; color:var(--gold); }
+.casino-table p { flex:1; margin:0; color:var(--muted); font-size:.86rem; line-height:1.5; }
+.casino-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.casino-result { min-height:48px; margin-top:12px; padding:12px; border-radius:8px; background:#0d1e28; color:var(--gold); }
+@media (max-width:900px) { .casino-tables { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { .casino-tables { grid-template-columns:minmax(0,1fr); } .casino-table { padding:12px; } .casino-actions .sprite-button { flex:1 1 105px; } }
 
 /* Each purchased upgrade keeps its sprite in a slow orbit around the loaf. */
 .clicker { position:relative; z-index:1; width:76%; height:76%; transition:width .3s ease,height .3s ease; }

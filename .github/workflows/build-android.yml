@@ -1,4 +1,4 @@
-name: Build and publish 1.5.0
+name: Build and publish 1.6.0
 
 on:
   push:
@@ -34,6 +34,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
       - uses: android-actions/setup-android@v4
+      - name: Install Android 36 SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - run: npm ci
       - name: Restore Android signing key
         env:
@@ -41,14 +45,27 @@ jobs:
         run: |
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/igna-release.p12" >> "$GITHUB_ENV"
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/igna-release.p12"
+          echo "$ANDROID_KEYSTORE_BASE64" > "$RUNNER_TEMP/Android-Release-Key.txt"
       - name: Build signed Android APK
         run: npm run build:apk
+      - name: Verify APK can update the supplied existing build
+        shell: bash
+        run: |
+          certificate=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/dist/Igna-Tsoureki-Clicker-1.6.0-Android.apk | awk -F': ' '/certificate SHA-256 digest/ { print $2; exit }')
+          if [[ "$certificate" != "9fd1e9ebfcabc7ab0f413190f23aee3cda201c165979fe045f9a2ac7d83f0ab4" ]]; then
+            echo "The release signing key does not match the supplied existing APK; stopping before publishing." >&2
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Android-APK
-          path: mobile/dist/Igna-Tsoureki-Clicker-1.5.0-Android.apk
+          path: mobile/dist/Igna-Tsoureki-Clicker-1.6.0-Android.apk
           if-no-files-found: error
-
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-Signing-Key
+          path: ${{ runner.temp }}/Android-Release-Key.txt
+          if-no-files-found: error
   windows:
     runs-on: windows-latest
     steps:
@@ -63,14 +80,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Setup
-          path: pc/dist/Igna-Tsoureki-Clicker-1.5.0-Windows-Setup.exe
+          path: pc/dist/Igna-Tsoureki-Clicker-1.6.0-Windows-Setup.exe
           if-no-files-found: error
       - name: Build Windows portable app
         run: npm run build:exe -- --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Portable
-          path: pc/dist/Igna-Tsoureki-Clicker-1.5.0-Windows-Portable.exe
+          path: pc/dist/Igna-Tsoureki-Clicker-1.6.0-Windows-Portable.exe
           if-no-files-found: error
 
   release:
@@ -82,9 +99,10 @@ jobs:
           path: release-assets
       - uses: softprops/action-gh-release@v2
         with:
-          name: Igna Tsoureki Clicker 1.5.0
-          body_path: RELEASE_NOTES_v1.5.0.md
+          name: Igna Tsoureki Clicker 1.6.0
+          body_path: RELEASE_NOTES_v1.6.0.md
           files: |
-            release-assets/Android-APK/Igna-Tsoureki-Clicker-1.5.0-Android.apk
-            release-assets/Windows-Setup/Igna-Tsoureki-Clicker-1.5.0-Windows-Setup.exe
-            release-assets/Windows-Portable/Igna-Tsoureki-Clicker-1.5.0-Windows-Portable.exe
+            release-assets/Android-APK/Igna-Tsoureki-Clicker-1.6.0-Android.apk
+            release-assets/Android-Signing-Key/Android-Release-Key.txt
+            release-assets/Windows-Setup/Igna-Tsoureki-Clicker-1.6.0-Windows-Setup.exe
+            release-assets/Windows-Portable/Igna-Tsoureki-Clicker-1.6.0-Windows-Portable.exe
