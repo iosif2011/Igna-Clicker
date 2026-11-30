@@ -27,7 +27,7 @@ run("node", ["scripts/prepare-web.mjs"]);
 try { await access(path.join(root, "mobile", "android", "gradlew.bat")); }
 catch { run("npx", ["cap", "add", "android"]); }
 run("npx", ["cap", "sync", "android"]);
-run("npx", ["capacitor-assets", "generate", "--android", "--assetPath", "html/assets", "--iconBackgroundColor", "#18303b"]);
+run("npx", ["capacitor-assets", "generate", "--android", "--androidProject", "mobile/android", "--assetPath", "html/assets", "--iconBackgroundColor", "#18303b"]);
 run("node", ["scripts/configure-android.mjs"]);
 run(process.platform === "win32" ? "gradlew.bat" : "./gradlew", ["assembleRelease"], path.join(root, "mobile", "android"));
 
