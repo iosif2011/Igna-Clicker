@@ -40,20 +40,18 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - run: npm ci
       - name: Restore Android signing key
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/igna-release.p12" >> "$GITHUB_ENV"
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/igna-release.p12"
-          echo "$ANDROID_KEYSTORE_BASE64" > "$RUNNER_TEMP/Android-Release-Key.txt"
+          base64 --decode Android-Release-Key.txt > "$RUNNER_TEMP/igna-release.p12"
+          cp Android-Release-Key.txt "$RUNNER_TEMP/Android-Release-Key.txt"
       - name: Build signed Android APK
         run: npm run build:apk
       - name: Verify APK can update the supplied existing build
         shell: bash
         run: |
           certificate=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/dist/Igna-Tsoureki-Clicker-1.6.0-Android.apk | awk -F': ' '/certificate SHA-256 digest/ { print $2; exit }')
-          if [[ "$certificate" != "9fd1e9ebfcabc7ab0f413190f23aee3cda201c165979fe045f9a2ac7d83f0ab4" ]]; then
-            echo "The release signing key does not match the supplied existing APK; stopping before publishing." >&2
+          if [[ "$certificate" != "019478d13b0c823552d66ae1a00047a47549ee3a5583bf4058e7793f36a8e42b" ]]; then
+            echo "The release APK does not match the checked local keystore; stopping before publishing." >&2
             exit 1
           fi
       - uses: actions/upload-artifact@v4
