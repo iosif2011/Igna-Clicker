@@ -30,5 +30,5 @@ This update expands the game with a new Workshop, more spells, a richer Market, 
 - **Windows Setup** installs or updates the game for the current Windows user and keeps that user's local save.
 - **Windows Portable** runs without installing; keep the executable and its user data together and make regular save exports.
 - **Android APK:** If Android says the update conflicts with an older version, first export your save from Settings, then uninstall the older app, install this APK, and import your save. Uninstalling deletes the app's local save, so do not skip the export and verify the backup file before uninstalling. Android will allow in-place updates only when the signing certificate matches; this release uses the persistent 1.5.0 signing key.
-- The guide now has a **Back to game** button. The Android app refreshes its packaged web assets and offline image cache when updated.
+- The guide now has a **Back to game** button. The Android launcher icon is generated from `html/assets/app-icon.ico`, and packaged web assets and offline images refresh on update.
 - Save exports are the safest way to move progress between devices or app variants. Keep a backup before reinstalling or switching devices.

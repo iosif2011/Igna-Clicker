@@ -8,7 +8,7 @@ let gradle = await readFile(gradleFile, "utf8");
 if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+"[^"]+"/.test(gradle)) {
   throw new Error("Could not find Android app version settings in app/build.gradle");
 }
-gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 6");
+gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 7");
 gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.5.0"');
 if (process.env.ANDROID_KEYSTORE_PATH && process.env.ANDROID_KEY_ALIAS && process.env.ANDROID_KEYSTORE_PASSWORD && process.env.ANDROID_KEY_PASSWORD) {
   if (!/signingConfigs\s*\{/.test(gradle)) {
@@ -22,4 +22,4 @@ if (process.env.ANDROID_KEYSTORE_PATH && process.env.ANDROID_KEY_ALIAS && proces
   throw new Error("Release signing is required. Set ANDROID_KEYSTORE_PATH, ANDROID_KEY_ALIAS, ANDROID_KEYSTORE_PASSWORD, and ANDROID_KEY_PASSWORD.");
 }
 await writeFile(gradleFile, gradle);
-console.log("Configured signed Android 1.5.0 (version code 6) and preserved generated adaptive launcher icons.");
+console.log("Configured signed Android 1.5.0 (version code 7) and preserved generated adaptive launcher icons.");

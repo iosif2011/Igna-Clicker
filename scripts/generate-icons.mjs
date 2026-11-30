@@ -2,10 +2,27 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
+import sharp from "sharp";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const assets = path.join(root, "html", "assets");
 const bread = (await readFile(path.join(assets, "clicker", "tsoureki.png"))).toString("base64");
+const ico = await readFile(path.join(assets, "app-icon.ico"));
+if (ico.readUInt16LE(0) !== 0 || ico.readUInt16LE(2) !== 1) throw new Error("app-icon.ico is not a valid icon file");
+const icoEntries = ico.readUInt16LE(4);
+let iconFrame;
+let largest = 0;
+for (let i = 0; i < icoEntries; i++) {
+  const entry = 6 + i * 16;
+  const size = ico.readUInt32LE(entry + 8);
+  const offset = ico.readUInt32LE(entry + 12);
+  const width = ico[entry] || 256;
+  if (width > largest && ico.subarray(offset, offset + 8).toString("hex") === "89504e470d0a1a0a") {
+    largest = width;
+    iconFrame = ico.subarray(offset, offset + size);
+  }
+}
+if (!iconFrame || largest < 128) throw new Error("app-icon.ico must contain a PNG icon of at least 128px");
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bakery" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17334a"/><stop offset=".52" stop-color="#18303b"/><stop offset="1" stop-color="#402017"/></linearGradient>
@@ -26,30 +43,7 @@ async function render(size) {
 }
 
 const full = await render(1024);
-await writeFile(path.join(assets, "icon-only.png"), full);
+await writeFile(path.join(assets, "icon-only.png"), await sharp(iconFrame).resize(1024, 1024, { fit: "contain" }).png().toBuffer());
 await writeFile(path.join(assets, "app-icon-512.png"), await render(512));
 await writeFile(path.join(assets, "app-icon-192.png"), await render(192));
-
-const sizes = [16, 24, 32, 48, 64, 128, 256];
-const images = await Promise.all(sizes.map(render));
-const header = Buffer.alloc(6);
-header.writeUInt16LE(0, 0);
-header.writeUInt16LE(1, 2);
-header.writeUInt16LE(sizes.length, 4);
-let offset = 6 + sizes.length * 16;
-const entries = [];
-for (let i = 0; i < sizes.length; i++) {
-  const entry = Buffer.alloc(16);
-  entry.writeUInt8(sizes[i] === 256 ? 0 : sizes[i], 0);
-  entry.writeUInt8(sizes[i] === 256 ? 0 : sizes[i], 1);
-  entry.writeUInt8(0, 2);
-  entry.writeUInt8(0, 3);
-  entry.writeUInt16LE(1, 4);
-  entry.writeUInt16LE(32, 6);
-  entry.writeUInt32LE(images[i].length, 8);
-  entry.writeUInt32LE(offset, 12);
-  entries.push(entry);
-  offset += images[i].length;
-}
-await writeFile(path.join(assets, "app-icon.ico"), Buffer.concat([header, ...entries, ...images]));
-console.log("Generated app icons from the tsoureki artwork.");
+console.log(`Generated Android icon source from the ${largest}px image in app-icon.ico.`);
