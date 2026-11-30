@@ -1,6 +1,7 @@
 node_modules/
-www/
-android/
-dist/
+mobile/www/
+mobile/android/
+pc/dist/
+mobile/dist/
 .gradle/
 *.log

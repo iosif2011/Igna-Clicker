@@ -1,9 +1,10 @@
 {
   "appId": "com.igna.tsourekiclicker",
   "appName": "Igna Tsoureki Clicker",
-  "webDir": "www",
+  "webDir": "mobile/www",
   "backgroundColor": "#21120d",
   "android": {
+    "path": "mobile/android",
     "allowMixedContent": false
   }
 }

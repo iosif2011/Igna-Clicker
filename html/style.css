@@ -42,6 +42,7 @@ h3 { margin: 0 0 4px; color: var(--gold); font: 700 1.05rem var(--font-display);
 }
 .top-count { display: flex; align-items: center; gap: 10px; color: var(--gold); font: 800 clamp(1.4rem, 4vw, 2.5rem) "Pusab", system-ui, sans-serif; text-shadow: 0 2px 5px #32160b; }
 .top-count img { width: 42px; height: 42px; object-fit: contain; }
+.guide-button { display: inline-flex; align-items: center; justify-content: center; min-width: 102px; color: #4b2815; text-decoration: none; text-align: center; }
 .actions, .page-tabs, .buy-modes, .subtabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions { justify-content: end; }
 .page-tabs { flex: 0 0 auto; align-items: stretch; gap: 4px; padding: 5px 7px; border: 1px solid #dcaa5d88; border-radius: 8px 8px 0 0; background: linear-gradient(#442d21e8,#21170ff0); box-shadow: 0 3px 10px #09050399, inset 0 1px #ffdf9b44; }
@@ -120,6 +121,13 @@ h3 { margin: 0 0 4px; color: var(--gold); font: 700 1.05rem var(--font-display);
 .stat-row strong { color: var(--gold); }
 .stat-row { grid-template-columns: minmax(0,1fr) auto; min-height: 46px; }
 .option-row { grid-template-columns: minmax(0,1fr) auto; min-height: 62px; }
+.code-console { margin-top:12px; padding:16px; border:1px solid #dcaa5d88; border-radius:10px; background:linear-gradient(145deg,#102b36,#211a28); }
+.code-console h3 { margin:0 0 5px; color:var(--gold); }
+.code-console > p { margin:4px 0 12px; color:var(--muted); font-size:.84rem; }
+.code-entry { display:flex; align-items:center; gap:8px; max-width:520px; margin-top:6px; }
+.code-entry input { flex:1; min-width:0; min-height:44px; padding:8px 12px; border:1px solid #d5aa62; border-radius:6px; background:#0b1720; color:var(--ink); font:700 .95rem/1.2 var(--font-body); }
+.code-entry input:focus-visible { outline:2px solid #65e6d2; outline-offset:2px; }
+.code-result { min-height:1.3em; }
 .building-icon, .upgrade-icon, .achievement-icon, .market-icon, .spell-icon, .large-icon, .garden-icon { display: block; width: 60px; height: 60px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 3px 4px #160a0880); }
 .building-icon.character-icon { image-rendering: auto; }
 .large-icon { width: 120px; height: 120px; }
@@ -251,6 +259,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   .brand h1 { font-size: clamp(1.05rem,5vw,1.55rem); }
   .top-count { width: auto; order: initial; gap: 4px; font-size: clamp(1rem,4vw,1.5rem); }
   .top-count img { width: 27px; height: 27px; }
+  .guide-button { min-width: 82px; min-height: 38px; padding: 6px 8px; font-size: .68rem; }
+  .code-console { padding:12px; }
+  .code-entry { flex-wrap:wrap; }
+  .code-entry .sprite-button { min-width:92px; }
   .page-tabs { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; padding: 3px; }
   .page-tabs a { min-width: 0; min-height: 30px; padding: 5px 3px; font-size: clamp(.55rem,2.3vw,.76rem); letter-spacing: -.03em; text-align: center; }
   .page { padding: 12px 8px; border-width: 14px; border-image-width: 14px; }
@@ -324,12 +336,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 
 /* Shop-style producer cards: image, name, owned amount, output, and cost read at a glance. */
-.building-list, .upgrade-list, .market-list, .spell-list {
+.building-list, .upgrade-list, .spell-list {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   align-content:start;
   gap:10px;
 }
+.market-list { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:10px; }
 .building-row { grid-template-columns:58px minmax(0,1fr); min-height:94px; gap:10px; padding:9px 11px; }
 .building-row > .item-icon { width:54px; height:54px; }
 .building-title { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -352,6 +365,39 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .market-row .row-copy p, .spell-row .row-copy p { font-size:.7rem; }
 .market-row .row-buy { padding:0; background:transparent; }
 .market-row .row-buy .sprite-button { min-width:66px; min-height:34px; padding:5px; font-size:.65rem; }
+.market-card { min-width:0; overflow:hidden; border:1px solid #dcaa5d66; border-radius:9px; background:#101b25b8; }
+.market-card .market-row { border:0; background:transparent; }
+.market-row .row-buy { flex-wrap:wrap; justify-content:flex-end; }
+.market-row .row-buy .sprite-button { min-width:74px; }
+.price-range { color:var(--muted); font-size:.68rem; }
+.market-history { padding:4px 12px 12px; border-top:1px solid #ffffff20; }
+.chart-controls { display:flex; align-items:center; justify-content:center; gap:12px; margin:8px 0; color:var(--muted); font-size:.78rem; }
+.chart-controls .sprite-button { min-width:94px; min-height:38px; padding:5px 8px; font-size:.68rem; }
+.market-chart { display:block; width:100%; height:auto; min-height:150px; overflow:visible; }
+.market-chart text { fill:#d8c7a5; font:12px system-ui,sans-serif; }
+.chart-grid { fill:none; stroke:#ffffff20; stroke-width:1; }
+.chart-line { fill:none; stroke:#ffd36e; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.chart-empty { margin:8px 0 2px; color:var(--muted); font-size:.8rem; }
+.workshop-summary { display:flex; flex-wrap:wrap; justify-content:space-around; gap:10px; margin:8px 0 18px; padding:14px; border:1px solid #d7a45377; border-radius:10px; background:#0d1e28; }
+.workshop-summary span { color:var(--muted); }
+.workshop-summary strong { margin-left:5px; color:var(--gold); }
+.workshop-section-title { margin:22px 0 10px; color:var(--gold); }
+.component-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; }
+.component-card,.relic-card { display:flex; align-items:center; gap:10px; min-width:0; padding:9px; border:1px solid #ffffff22; border-radius:8px; background:#0c1822c9; }
+.component-card .item-icon,.relic-card .item-icon { width:38px; height:38px; }
+.component-card span,.relic-card div { flex:1; min-width:0; }
+.component-card strong { color:var(--gold); }
+.recipe-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.recipe-card { display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:9px; padding:10px; border:1px solid #d8aa5c66; border-radius:9px; background:#101b25c9; }
+.recipe-card.crafted { border-color:#9fd6a9aa; }
+.recipe-card .item-icon { width:44px; height:44px; }
+.recipe-card h3 { margin:0 0 4px; color:var(--gold); font-size:.95rem; }
+.recipe-card p,.recipe-card small,.relic-card small { display:block; margin:3px 0; color:var(--muted); font-size:.72rem; line-height:1.4; }
+.recipe-card .recipe-effect { color:#a8e8b5; }
+.recipe-card .row-buy { padding:0; background:transparent; }
+.recipe-card .sprite-button { min-width:88px; min-height:38px; padding:5px; font-size:.68rem; }
+.relic-list { display:flex; flex-wrap:wrap; gap:8px; }
+.relic-card { flex:1 1 230px; }
 .spell-row { min-height:84px; grid-template-columns:48px minmax(0,1fr) auto; padding:9px; gap:8px; }
 .spell-row .item-icon { width:44px; height:44px; }
 .spell-row .row-buy { padding:0; background:transparent; }
@@ -364,6 +410,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .stats-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:8px; }
 @media (max-width:760px) {
   .building-list,.upgrade-list,.market-list,.spell-list { grid-template-columns:minmax(0,1fr); }
+  .recipe-list { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:680px) {
   .achievement-list,.stats-list { grid-template-columns:minmax(0,1fr); }

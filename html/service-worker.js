@@ -1,7 +1,7 @@
-const CACHE_NAME = "igna-clicker-shell-v2";
+const CACHE_NAME = "igna-clicker-shell-v3";
 const APP_SHELL = [
   "./", "./index.html", "./style.css", "./game.js", "./pwa.js", "./manifest.webmanifest",
-  "./assets/background/game.png",
+  "./GAME-GUIDE.html", "./assets/background/game.png",
   "./assets/characters/ignacow.png", "./assets/characters/kourtesidou.png", "./assets/characters/lernea-igna.png", "./assets/characters/pavlidis.png",
   "./assets/clicker/tsoureki.png",
   "./assets/app-icon-192.png", "./assets/app-icon-512.png",
@@ -9,7 +9,8 @@ const APP_SHELL = [
   "./assets/ui/fonts/Pusab.woff", "./assets/ui/kenney-adventure/button_brown.png", "./assets/ui/kenney-adventure/panel_brown_dark.png", "./assets/ui/kenney-adventure/panel_brown_dark_corners_a.png",
   "./assets/wiki/Bucketmilk.png", "./assets/wiki/Fermour_t.png", "./assets/wiki/Igna_funkrfiyktguijuhiy7yurfiui.png", "./assets/wiki/Igna_tis_nixtiascgvxvbgfhtrrtthbgfgfgfgfgfg.png",
   "./assets/wiki/Lerneaigna.png", "./assets/wiki/Mousia.png", "./assets/wiki/New_Projectdsda.png", "./assets/wiki/Pavlidis.png", "./assets/wiki/Toureki_armor.png", "./assets/wiki/Tsoureki_block.png", "./assets/wiki/Tsoureki_t.png",
-  "./assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png", "./assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png", "./assets/wiki/ignas-sword.png"
+  "./assets/wiki/Wither_tsourekgcxgbdfhuiop9afjusmdas,.png", "./assets/wiki/Wither_xisiadasfasfvsdvcsxvxcvcxvxcvzxfc.png", "./assets/wiki/ignas-sword.png",
+  "./assets/wiki/Ignacowtex.png", "./assets/wiki/Kourtesidou.png", "./assets/wiki/Tsoureki_t.png"
 ];
 const NETWORK_FIRST = new Set(["./", "./index.html", "./style.css", "./game.js", "./pwa.js", "./manifest.webmanifest"]);
 

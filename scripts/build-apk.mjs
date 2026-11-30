@@ -1,4 +1,4 @@
-import { copyFile, mkdir } from "node:fs/promises";
+import { access, copyFile, mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -24,12 +24,14 @@ function run(command, args, cwd = root) {
 
 run("node", ["scripts/generate-icons.mjs"]);
 run("node", ["scripts/prepare-web.mjs"]);
+try { await access(path.join(root, "mobile", "android", "gradlew.bat")); }
+catch { run("npx", ["cap", "add", "android"]); }
 run("npx", ["cap", "sync", "android"]);
-run("npx", ["capacitor-assets", "generate", "--android", "--assetPath", "assets", "--iconBackgroundColor", "#18303b"]);
+run("npx", ["capacitor-assets", "generate", "--android", "--assetPath", "html/assets", "--iconBackgroundColor", "#18303b"]);
 run("node", ["scripts/configure-android.mjs"]);
-run(process.platform === "win32" ? "gradlew.bat" : "./gradlew", ["assembleDebug"], path.join(root, "android"));
+run(process.platform === "win32" ? "gradlew.bat" : "./gradlew", ["assembleRelease"], path.join(root, "mobile", "android"));
 
-const output = path.join(root, "dist");
+const output = path.join(root, "mobile", "dist");
 await mkdir(output, { recursive: true });
-await copyFile(path.join(root, "android", "app", "build", "outputs", "apk", "debug", "app-debug.apk"), path.join(output, "Igna-Tsoureki-Clicker-Android.apk"));
-console.log(`APK ready: ${path.join(output, "Igna-Tsoureki-Clicker-Android.apk")}`);
+await copyFile(path.join(root, "mobile", "android", "app", "build", "outputs", "apk", "release", "app-release.apk"), path.join(output, "Igna-Tsoureki-Clicker-1.5.0-Android.apk"));
+console.log(`APK ready: ${path.join(output, "Igna-Tsoureki-Clicker-1.5.0-Android.apk")}`);

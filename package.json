@@ -1,13 +1,13 @@
 {
   "name": "igna-tsoureki-clicker",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Igna's Tsoureki Clicker desktop and Android builds",
-  "main": "electron-main.cjs",
+  "main": "pc/electron-main.cjs",
   "scripts": {
     "build:web": "node scripts/prepare-web.mjs",
     "build:icons": "node scripts/generate-icons.mjs",
-    "build:android-icons": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#18303b'",
+    "build:android-icons": "capacitor-assets generate --android --assetPath html/assets --iconBackgroundColor '#18303b'",
     "android:add": "cap add android",
     "build:apk": "node scripts/build-apk.mjs",
     "build:exe": "npm run build:icons && electron-builder --win portable --x64",
@@ -29,20 +29,14 @@
     "productName": "Igna Tsoureki Clicker",
     "asar": true,
     "files": [
-      "electron-main.cjs",
-      "index.html",
-      "game.js",
-      "style.css",
-      "manifest.webmanifest",
-      "pwa.js",
-      "service-worker.js",
-      "assets/**/*"
+      "pc/electron-main.cjs",
+      "html/**/*"
     ],
     "directories": {
-      "output": "dist"
+      "output": "pc/dist"
     },
     "win": {
-      "icon": "assets/app-icon.ico",
+      "icon": "html/assets/app-icon.ico",
       "target": [
         "portable",
         "nsis"
