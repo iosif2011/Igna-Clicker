@@ -1,4 +1,4 @@
-const CACHE_NAME = "igna-clicker-shell-v3";
+const CACHE_NAME = "igna-clicker-shell-v4";
 const APP_SHELL = [
   "./", "./index.html", "./style.css", "./game.js", "./pwa.js", "./manifest.webmanifest",
   "./GAME-GUIDE.html", "./assets/background/game.png",

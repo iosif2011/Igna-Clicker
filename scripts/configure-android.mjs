@@ -9,7 +9,7 @@ let gradle = await readFile(gradleFile, "utf8");
 if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+"[^"]+"/.test(gradle)) {
   throw new Error("Could not find Android app version settings in app/build.gradle");
 }
-gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 4");
+gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 5");
 gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.5.0"');
 if (process.env.ANDROID_KEYSTORE_PATH && process.env.ANDROID_KEY_ALIAS && process.env.ANDROID_KEYSTORE_PASSWORD && process.env.ANDROID_KEY_PASSWORD) {
   if (!/signingConfigs\s*\{/.test(gradle)) {
@@ -28,4 +28,4 @@ await writeFile(gradleFile, gradle);
 for (const file of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
   await rm(path.join(adaptiveIcons, file), { force: true });
 }
-console.log("Configured signed Android 1.5.0 (version code 4) and selected the custom tsoureki launcher icons.");
+console.log("Configured signed Android 1.5.0 (version code 5) and selected the custom tsoureki launcher icons.");
