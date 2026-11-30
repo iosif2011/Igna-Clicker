@@ -1,21 +1,33 @@
 # Igna Tsoureki Clicker 1.5.0
 
-## Gameplay
+This update expands the game with a new Workshop, more spells, a richer Market, and an updated guide. It also tunes progression and improves saving and layouts across platforms.
 
-- Raised the Market exchange from 10,000 to 100,000 tsoureki per Xisia.
-- Added the IgnaCraft Workshop, four tradeable components, four permanent relic recipes, and three workshop achievements.
-- Added four spells and balanced timed spell boosts so they replace one another instead of stacking.
-- Producer prices rise by 18% for each additional copy.
-- Added reusable lore-inspired codes in Settings.
+## New gameplay
 
-## Market, guide, and saves
+- Added the IgnaCraft Workshop, a separate garden-like page with new craftable and tradeable items, permanent relic recipes, its own market, and achievements.
+- Added four spells and tuned their boosts and duration to make progression take longer. Timed spell effects replace one another instead of stacking.
+- Added reusable, lore-inspired codes in Settings, including silly, powerful, and developer-style effects.
+- Increased the Xisia exchange cost to 100,000 tsoureki.
+- Raised producer prices by 18% for each additional copy to slow rapid production growth.
+- Fixed spell and production interactions that could multiply effects unexpectedly and make progress jump too quickly.
 
-- Added price ranges, a three-day price history chart, and zoom controls to market items.
-- Updated the game guide with the Workshop, spells, market, and code details; Settings links to the guide and Igna Wiki.
-- Improved durable local saving for browser, desktop, and mobile app storage.
-- Added Workshop art to the offline cache and improved narrow-screen layouts.
+## Market, guide, and settings
 
-## Updating
+- Added per-item possible price ranges and a three-day price history chart with zoom controls.
+- Fixed the market chart toggle so opening one item's chart does not open another item's chart.
+- Moved the complete game guide into Settings and added a direct link to the Igna Wiki.
+- Expanded the guide with the new Workshop, spells, market, codes, progression, and save information.
 
-- Windows Setup upgrades the existing installation in place; keep the same Windows user account to retain its local game save.
-- Android version 1.5.0 uses version code 4 and a new persistent signing certificate (SHA-256 `019478d13b0c823552d66ae1a00047a47549ee3a5583bf4058e7793f36a8e42b`). This key will sign future APK updates. Because the old v1.0.0 release used a different certificate, export your save in Settings, uninstall the old app, install 1.5.0, then import the save. Keep a backup of the exported save and signing keystore.
+## Saving and device support
+
+- Improved save handling for browser, Windows desktop, and Android/mobile builds.
+- Improved narrow-screen layouts and touch-friendly controls across the game and market.
+- Added Workshop artwork to offline caching.
+- Added a Windows portable executable alongside the installer and Android APK.
+
+## Downloads
+
+- **Windows Setup** installs or updates the game for the current Windows user and keeps that user's local save.
+- **Windows Portable** runs without installing; keep the executable and its user data together and make regular save exports.
+- **Android APK** installs as an update only when the existing app has a compatible signing certificate. The 1.5.0 key is the persistent key for future releases. The original 1.0.0 release used a different certificate, so upgrading from that app may require exporting the save from Settings, uninstalling the old app, installing 1.5.0, then importing the save.
+- Save exports are the safest way to move progress between devices or app variants. Keep a backup before reinstalling or switching devices.

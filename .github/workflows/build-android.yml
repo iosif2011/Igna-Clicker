@@ -57,6 +57,13 @@ jobs:
           name: Windows-Setup
           path: pc/dist/Igna-Tsoureki-Clicker-1.5.0-Windows-Setup.exe
           if-no-files-found: error
+      - name: Build Windows portable app
+        run: npm run build:exe -- --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Portable
+          path: pc/dist/Igna-Tsoureki-Clicker-1.5.0-Windows-Portable.exe
+          if-no-files-found: error
 
   release:
     needs: [android, windows]
@@ -72,3 +79,4 @@ jobs:
           files: |
             release-assets/Android-APK/Igna-Tsoureki-Clicker-1.5.0-Android.apk
             release-assets/Windows-Setup/Igna-Tsoureki-Clicker-1.5.0-Windows-Setup.exe
+            release-assets/Windows-Portable/Igna-Tsoureki-Clicker-1.5.0-Windows-Portable.exe
