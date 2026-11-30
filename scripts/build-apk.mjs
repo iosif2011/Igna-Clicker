@@ -16,10 +16,14 @@ const env = {
   PATH: `${path.join(jdk, "bin")};${path.join(sdk, "platform-tools")};${process.env.PATH || ""}`
 };
 
-function run(command, args, cwd = root) {
+function run(command, args, cwd = root, allowFailure = false) {
   const result = spawnSync(command, args, { cwd, env, stdio: "inherit", shell: process.platform === "win32" });
   if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  if (result.status !== 0) {
+    if (allowFailure) return false;
+    process.exit(result.status ?? 1);
+  }
+  return true;
 }
 
 run("node", ["scripts/generate-icons.mjs"]);
@@ -29,7 +33,17 @@ catch { run("npx", ["cap", "add", "android"]); }
 run("npx", ["cap", "sync", "android"]);
 run("npx", ["capacitor-assets", "generate", "--android", "--androidProject", "mobile/android", "--assetPath", "html/assets", "--iconBackgroundColor", "#18303b"]);
 run("node", ["scripts/configure-android.mjs"]);
-run(process.platform === "win32" ? "gradlew.bat" : "./gradlew", ["assembleRelease"], path.join(root, "mobile", "android"));
+const gradleCommand = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
+let androidBuilt = false;
+for (let attempt = 1; attempt <= 4; attempt++) {
+  androidBuilt = run(gradleCommand, ["assembleRelease"], path.join(root, "mobile", "android"), true);
+  if (androidBuilt) break;
+  if (attempt < 4) {
+    console.warn(`Android Gradle build failed on attempt ${attempt}; retrying after a short pause.`);
+    await new Promise(resolve => setTimeout(resolve, 20000));
+  }
+}
+if (!androidBuilt) process.exit(1);
 
 const output = path.join(root, "mobile", "dist");
 await mkdir(output, { recursive: true });
