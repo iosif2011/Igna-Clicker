@@ -440,6 +440,17 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .reduced-motion .ascension-hero-icon img { animation:none; }
 
+@media (max-width:680px) {
+  body { font-size:clamp(14px,3.8vw,16px); }
+  .page { font-size:clamp(.88rem,3.5vw,1rem); }
+  .sprite-button,.buy-button { min-height:42px; min-width:0; padding:7px clamp(8px,2.5vw,12px); font-size:clamp(.68rem,2.9vw,.8rem); }
+  .building-row,.upgrade-row,.achievement-row,.market-row,.spell-row,.stat-row,.option-row,.garden-plot { gap:8px; min-height:72px; padding:8px; }
+  .row-copy h3,.recipe-card h3 { font-size:clamp(.88rem,3.6vw,1rem); }
+  .row-copy p,.recipe-card p,.recipe-card small,.relic-card small { font-size:clamp(.72rem,3vw,.84rem); line-height:1.35; }
+  .row-buy { flex-wrap:wrap; gap:5px; }
+  .option-row { grid-template-columns:minmax(0,1fr) auto; }
+}
+
 /* Each purchased upgrade keeps its sprite in a slow orbit around the loaf. */
 .clicker { position:relative; z-index:1; width:76%; height:76%; transition:width .3s ease,height .3s ease; }
 .upgrade-orbit {
