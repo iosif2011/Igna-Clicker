@@ -25,7 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - run: npm ci
       - name: Restore Android signing key
         env:
@@ -51,7 +51,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build Windows installer
-        run: npm run build:installer
+        run: npm run build:installer -- --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Setup
