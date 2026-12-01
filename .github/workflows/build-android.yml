@@ -1,4 +1,4 @@
-name: Build and publish 1.8.0 beta
+name: Build and publish 1.8.0
 
 on:
   push:
@@ -49,7 +49,7 @@ jobs:
       - name: Verify APK can update the supplied existing build
         shell: bash
         run: |
-          certificate=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/dist/Igna-Tsoureki-Clicker-1.8.0-beta.1-Android.apk | awk -F': ' '/certificate SHA-256 digest/ { print $2; exit }')
+          certificate=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/dist/Igna-Tsoureki-Clicker-1.8.0-Android.apk | awk -F': ' '/certificate SHA-256 digest/ { print $2; exit }')
           if [[ "$certificate" != "019478d13b0c823552d66ae1a00047a47549ee3a5583bf4058e7793f36a8e42b" ]]; then
             echo "The release APK does not match the checked local keystore; stopping before publishing." >&2
             exit 1
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Android-APK
-          path: mobile/dist/Igna-Tsoureki-Clicker-1.8.0-beta.1-Android.apk
+          path: mobile/dist/Igna-Tsoureki-Clicker-1.8.0-Android.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -78,14 +78,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Setup
-          path: pc/dist/Igna-Tsoureki-Clicker-1.8.0-beta.1-Windows-Setup.exe
+          path: pc/dist/Igna-Tsoureki-Clicker-1.8.0-Windows-Setup.exe
           if-no-files-found: error
       - name: Build Windows portable app
         run: npm run build:exe -- --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: Windows-Portable
-          path: pc/dist/Igna-Tsoureki-Clicker-1.8.0-beta.1-Windows-Portable.exe
+          path: pc/dist/Igna-Tsoureki-Clicker-1.8.0-Windows-Portable.exe
           if-no-files-found: error
 
   release:
@@ -97,11 +97,11 @@ jobs:
           path: release-assets
       - uses: softprops/action-gh-release@v2
         with:
-          name: Igna Tsoureki Clicker 1.8.0 Beta 1
-          body_path: RELEASE_NOTES_v1.8.0-beta.1.md
+          name: Igna Tsoureki Clicker 1.8.0
+          body_path: RELEASE_NOTES_v1.8.0.md
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
-            release-assets/Android-APK/Igna-Tsoureki-Clicker-1.8.0-beta.1-Android.apk
+            release-assets/Android-APK/Igna-Tsoureki-Clicker-1.8.0-Android.apk
             release-assets/Android-Signing-Key/Android-Release-Key.txt
-            release-assets/Windows-Setup/Igna-Tsoureki-Clicker-1.8.0-beta.1-Windows-Setup.exe
-            release-assets/Windows-Portable/Igna-Tsoureki-Clicker-1.8.0-beta.1-Windows-Portable.exe
+            release-assets/Windows-Setup/Igna-Tsoureki-Clicker-1.8.0-Windows-Setup.exe
+            release-assets/Windows-Portable/Igna-Tsoureki-Clicker-1.8.0-Windows-Portable.exe

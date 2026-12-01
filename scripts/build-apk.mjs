@@ -47,6 +47,6 @@ if (!androidBuilt) process.exit(1);
 
 const output = path.join(root, "mobile", "dist");
 await mkdir(output, { recursive: true });
-const apk = path.join(output, "Igna-Tsoureki-Clicker-1.8.0-beta.1-Android.apk");
+const apk = path.join(output, "Igna-Tsoureki-Clicker-1.8.0-Android.apk");
 await copyFile(path.join(root, "mobile", "android", "app", "build", "outputs", "apk", "release", "app-release.apk"), apk);
 console.log(`APK ready: ${apk}`);
