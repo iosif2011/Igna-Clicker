@@ -1,6 +1,6 @@
 {
   "name": "igna-tsoureki-clicker",
-  "version": "1.6.0",
+  "version": "1.8.0-beta.1",
   "private": true,
   "description": "Igna's Tsoureki Clicker desktop and Android builds",
   "main": "pc/electron-main.cjs",

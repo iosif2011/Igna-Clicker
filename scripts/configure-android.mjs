@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,14 +6,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const gradleFile = path.join(root, "mobile", "android", "app", "build.gradle");
 const rootGradleFile = path.join(root, "mobile", "android", "build.gradle");
 const variablesFile = path.join(root, "mobile", "android", "variables.gradle");
+const nativePluginFile = path.join(root, "mobile", "native", "SaveFilePlugin.java");
+const appJavaDir = path.join(root, "mobile", "android", "app", "src", "main", "java", "com", "igna", "tsourekiclicker");
 let gradle = await readFile(gradleFile, "utf8");
 let rootGradle = await readFile(rootGradleFile, "utf8");
 let variables = await readFile(variablesFile, "utf8");
 if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+"[^"]+"/.test(gradle)) {
   throw new Error("Could not find Android app version settings in app/build.gradle");
 }
-gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 8");
-gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.6.0"');
+gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 10");
+gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.8.0-beta.1"');
 if (!/com\.android\.tools\.build:gradle:[\d.]+/.test(rootGradle)) {
   throw new Error("Could not find Android Gradle Plugin version in build.gradle");
 }
@@ -37,4 +39,7 @@ if (process.env.ANDROID_KEYSTORE_PATH && process.env.ANDROID_KEY_ALIAS && proces
 await writeFile(gradleFile, gradle);
 await writeFile(rootGradleFile, rootGradle);
 await writeFile(variablesFile, variables);
-console.log("Configured signed Android 1.6.0 (version code 8, API 36) and preserved generated launcher icons.");
+await mkdir(appJavaDir, { recursive: true });
+await copyFile(nativePluginFile, path.join(appJavaDir, "SaveFilePlugin.java"));
+await writeFile(path.join(appJavaDir, "MainActivity.java"), `package com.igna.tsourekiclicker;\n\nimport android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(SaveFilePlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}\n`);
+console.log("Configured signed Android 1.8.0-beta.1 (version code 10, API 36), save-file picker, and launcher icons.");

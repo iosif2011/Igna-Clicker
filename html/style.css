@@ -371,12 +371,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .market-row .row-buy .sprite-button { min-width:74px; }
 .price-range { color:var(--muted); font-size:.68rem; }
 .market-history { padding:4px 12px 12px; border-top:1px solid #ffffff20; }
-.chart-controls { display:flex; align-items:center; justify-content:center; gap:12px; margin:8px 0; color:var(--muted); font-size:.78rem; }
-.chart-controls .sprite-button { min-width:94px; min-height:38px; padding:5px 8px; font-size:.68rem; }
+.chart-controls { display:grid; grid-template-columns:1fr; align-items:center; justify-items:center; gap:7px; margin:10px auto; color:var(--muted); font-size:.78rem; }
+.chart-controls label { color:var(--text); text-align:center; }
+.chart-controls output { color:var(--gold); font-weight:700; }
+.chart-controls input[type="range"] { width:min(100%,560px); min-height:32px; accent-color:var(--gold); cursor:ew-resize; touch-action:pan-y; }
 .market-chart { display:block; width:100%; height:auto; min-height:150px; overflow:visible; }
 .market-chart text { fill:#d8c7a5; font:12px system-ui,sans-serif; }
-.chart-grid { fill:none; stroke:#ffffff20; stroke-width:1; }
-.chart-line { fill:none; stroke:#ffd36e; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.chart-grid { fill:none; stroke:#ffffff20; stroke-width:1; pointer-events:none; }
+.chart-line { fill:none; stroke:#ffd36e; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+.chart-hit-area { fill:transparent; pointer-events:all; cursor:crosshair; touch-action:manipulation; }
+.chart-selection-line { stroke:#fff0b0; stroke-width:1.5; stroke-dasharray:4 4; pointer-events:none; }
+.chart-selection-dot { fill:#fff0b0; stroke:#18232c; stroke-width:2; pointer-events:none; }
+.chart-selection,.chart-selection-hint { margin:2px 0; color:var(--gold); text-align:center; font-size:.75rem; }
 .chart-empty { margin:8px 0 2px; color:var(--muted); font-size:.8rem; }
 .workshop-summary { display:flex; flex-wrap:wrap; justify-content:space-around; gap:10px; margin:8px 0 18px; padding:14px; border:1px solid #d7a45377; border-radius:10px; background:#0d1e28; }
 .workshop-summary span { color:var(--muted); }
