@@ -311,6 +311,86 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .game :is(h1,h2,h3,.counter,.top-count) { -webkit-text-stroke: .8px #050302; }
 .sprite-button, .buy-button { color: #fff3d2; text-shadow: 0 1px 0 #000, 1px 0 #000, -1px 0 #000, 0 -1px #000, 0 2px 3px #000; }
 
+/* Cosmetic themes affect every page while the default theme keeps the original look. */
+body[data-game-theme] { background:var(--custom-scene) center / cover fixed no-repeat; --gold:var(--custom-gold); --muted:var(--custom-muted); }
+body[data-game-theme]:not([data-game-theme="theme_classic"]) .page[data-view] { background:var(--custom-page-bg); --section-accent:var(--custom-accent); --card-a:var(--custom-card-a); --card-b:var(--custom-card-b); }
+body[data-game-theme="theme_classic"] { --custom-scene:linear-gradient(rgba(10,6,5,.68),rgba(10,6,5,.68)),url("assets/background/game.png"); --custom-page-bg:linear-gradient(145deg,rgba(19,42,54,.96),rgba(36,25,45,.97) 55%,rgba(60,34,37,.96)); --custom-gold:#ffd46e; --custom-muted:#e7cfa9; --custom-accent:#d9b36b; --custom-card-a:#273d48ee; --custom-card-b:#3e303fee; }
+body[data-game-theme="theme_mousia"] { --custom-scene:radial-gradient(ellipse at 12% 8%,#80d76a44,transparent 35%),linear-gradient(135deg,#10251d,#183d30 58%,#302e20); --custom-page-bg:linear-gradient(145deg,#173b2b,#205238 54%,#263d2c); --custom-gold:#d7ff8b; --custom-muted:#d4efb9; --custom-accent:#a8ef78; --custom-card-a:#1d563eee; --custom-card-b:#304830ee; }
+body[data-game-theme="theme_night"] { --custom-scene:radial-gradient(circle at 20% 20%,#fff7c933 0 1px,transparent 2px),radial-gradient(circle at 75% 30%,#c7a8ff44 0 1px,transparent 2px),linear-gradient(145deg,#100f27,#21193b 58%,#38233a); --custom-page-bg:linear-gradient(145deg,#1b193c,#30244c 55%,#3e2942); --custom-gold:#ffe1a0; --custom-muted:#d9d2fa; --custom-accent:#c9a7ff; --custom-card-a:#342957ee; --custom-card-b:#352943ee; }
+body[data-game-theme="theme_xisia"] { --custom-scene:radial-gradient(ellipse at 80% 6%,#6bf4dd55,transparent 38%),linear-gradient(145deg,#0b2738,#0e4b58 55%,#143c56); --custom-page-bg:linear-gradient(145deg,#103647,#145364 55%,#173b58); --custom-gold:#93fff0; --custom-muted:#c6eee9; --custom-accent:#6ff0dc; --custom-card-a:#125264ee; --custom-card-b:#1b3e60ee; }
+body[data-game-theme="theme_wither"] { --custom-scene:radial-gradient(ellipse at 75% 8%,#bd67ff44,transparent 38%),linear-gradient(145deg,#21111f,#3c1b33 55%,#241a35); --custom-page-bg:linear-gradient(145deg,#341b32,#4b2340 55%,#282044); --custom-gold:#ffb77f; --custom-muted:#e8c1d9; --custom-accent:#e08aff; --custom-card-a:#54243fee; --custom-card-b:#30274fee; }
+body[data-game-theme="theme_galaxy"] { --custom-scene:radial-gradient(ellipse at 50% 0%,#8c65ff55,transparent 42%),radial-gradient(circle at 20% 18%,#fff 0 1px,transparent 2px),linear-gradient(145deg,#0d1231,#211b51 58%,#392655); --custom-page-bg:linear-gradient(145deg,#191f4a,#29255d 55%,#432a61); --custom-gold:#d9c2ff; --custom-muted:#d0d5ff; --custom-accent:#bba3ff; --custom-card-a:#302d68ee; --custom-card-b:#3f2a60ee; }
+body[data-game-theme="theme_golden"] { --custom-scene:radial-gradient(ellipse at 55% 0%,#ffdc7055,transparent 42%),linear-gradient(145deg,#291b0e,#4b3017 58%,#2d2014); --custom-page-bg:linear-gradient(145deg,#44301a,#60431e 55%,#392716); --custom-gold:#ffe7a0; --custom-muted:#eed9ae; --custom-accent:#ffd36e; --custom-card-a:#674a23ee; --custom-card-b:#44301cee; }
+
+body[data-game-theme] .top-count { color:var(--gold); }
+body[data-ui-frame="frame_rustic"] .page { border-image-source:url("assets/ui/kenney-adventure/panel_brown_dark_corners_b.png"); box-shadow:0 12px 30px #170e08bb,inset 0 0 20px #f0bc6233; }
+body[data-ui-frame="frame_mousia"] .page { outline:2px solid #87df73; outline-offset:-8px; box-shadow:0 0 24px #74de5d44,inset 0 0 22px #64c65522; }
+body[data-ui-frame="frame_xisia"] .page { outline:2px solid #61e9e0; outline-offset:-8px; box-shadow:0 0 25px #36ded944,inset 0 0 24px #4de7df22; }
+body[data-ui-frame="frame_void"] .page { outline:2px solid #b36bff; outline-offset:-8px; box-shadow:0 0 24px #b15dff55,inset 0 0 22px #8638de22; }
+body[data-ui-frame="frame_royal"] .page { border-image-source:url("assets/ui/kenney-adventure/panel_brown_dark_corners_a.png"); box-shadow:0 0 0 2px #f5cb6b77,0 12px 30px #080604bb,inset 0 0 26px #ffd36e33; }
+
+body[data-loaf-skin="loaf_honey"] { --loaf-filter:sepia(.62) saturate(1.7) brightness(1.06); }
+body[data-loaf-skin="loaf_mousia"] { --loaf-filter:hue-rotate(70deg) saturate(1.35) brightness(1.05); }
+body[data-loaf-skin="loaf_xisia"] { --loaf-filter:hue-rotate(165deg) saturate(1.55) brightness(1.12); }
+body[data-loaf-skin="loaf_wither"] { --loaf-filter:hue-rotate(255deg) saturate(1.55) brightness(.78); }
+body[data-loaf-skin="loaf_star"] { --loaf-filter:hue-rotate(35deg) saturate(1.25) brightness(1.28); }
+body[data-loaf-skin] .tsoureki-art { filter:var(--loaf-filter,none) drop-shadow(0 14px 16px #160a08a6); }
+body[data-loaf-skin] .clicker:hover .tsoureki-art { filter:var(--loaf-filter,none) drop-shadow(0 16px 20px #160a0880) drop-shadow(0 0 14px var(--gold)); }
+body[data-click-aura="aura_gold"] .crumb-particle { filter:sepia(1) saturate(3) brightness(1.4) drop-shadow(0 0 6px #ffcf52); }
+body[data-click-aura="aura_arcane"] .crumb-particle { filter:hue-rotate(205deg) saturate(2) drop-shadow(0 0 7px #8e75ff); }
+body[data-click-aura="aura_petals"] .crumb-particle { filter:hue-rotate(75deg) saturate(1.8) drop-shadow(0 0 6px #76e076); }
+body[data-click-aura="aura_wither"] .crumb-particle { filter:hue-rotate(285deg) saturate(2.4) brightness(.9) drop-shadow(0 0 7px #ff5f87); }
+body[data-click-aura="aura_cosmic"] .crumb-particle { filter:hue-rotate(175deg) saturate(2) brightness(1.3) drop-shadow(0 0 8px #5feaff); }
+
+.stylelab-summary { display:flex; flex-wrap:wrap; justify-content:space-around; gap:10px; margin:8px 0 14px; padding:12px; border:1px solid color-mix(in srgb,var(--section-accent) 60%,transparent); border-radius:10px; background:#0b1528aa; }
+.stylelab-summary span { color:var(--muted); }
+.stylelab-summary strong { margin-left:5px; color:var(--gold); }
+.customization-showcase { display:grid; grid-template-columns:74px minmax(0,1fr) auto; align-items:center; gap:14px; margin:10px 0 14px; padding:12px 16px; border:1px solid color-mix(in srgb,var(--section-accent) 55%,transparent); border-radius:12px; background:linear-gradient(110deg,var(--card-a),var(--card-b)); }
+.customization-showcase-loaf { display:grid; place-items:center; width:68px; height:68px; border-radius:50%; background:#090a18aa; }
+.customization-showcase-loaf img { width:56px; height:56px; object-fit:contain; filter:var(--loaf-filter,none) drop-shadow(0 0 8px var(--gold)); }
+.customization-showcase h3 { margin:2px 0; color:var(--section-accent); }
+.customization-showcase p { margin:2px 0; color:var(--muted); font-size:.8rem; }
+.customization-showcase > span { color:var(--section-accent); font-size:.78rem; }
+.customization-filters { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:12px 0; }
+.customization-filters .sprite-button { min-width:90px; min-height:38px; padding:6px 10px; }
+.customization-filters .active { filter:brightness(1.45); outline:1px solid var(--section-accent); }
+.customization-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-content:start; }
+.cosmetic-card { display:grid; grid-template-columns:86px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:8px 12px; min-width:0; padding:10px; border:1px solid color-mix(in srgb,var(--section-accent) 45%,transparent); border-radius:11px; background:linear-gradient(115deg,var(--card-a),var(--card-b)),url("assets/ui/kenney-adventure/panel_brown_dark.png") center/100% 100% no-repeat; box-shadow:0 5px 15px #07091466; }
+.cosmetic-card.equipped { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 28%,transparent); }
+.cosmetic-preview { position:relative; display:grid; place-items:center; grid-row:1 / span 2; min-height:88px; overflow:hidden; border:1px solid #ffffff33; border-radius:8px; background:radial-gradient(ellipse at 50% 10%,#ffffff33,transparent 58%),linear-gradient(145deg,#153243,#292443); }
+.cosmetic-preview img { width:58px; height:58px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(0 4px 6px #0008); }
+.cosmetic-preview span { position:absolute; inset:auto 2px 4px; color:#fff1cc; text-align:center; font-size:.48rem; letter-spacing:.04em; }
+.cosmetic-preview[data-preview-type="theme"][data-preview-id="theme_mousia"] { background:linear-gradient(145deg,#28573b,#90bd54); }
+.cosmetic-preview[data-preview-id="theme_night"] { background:linear-gradient(145deg,#11112f,#854b8e); }
+.cosmetic-preview[data-preview-id="theme_xisia"] { background:linear-gradient(145deg,#0e5362,#48d9c3); }
+.cosmetic-preview[data-preview-id="theme_wither"],.cosmetic-preview[data-preview-id="frame_void"] { background:linear-gradient(145deg,#25132e,#bd5795); }
+.cosmetic-preview[data-preview-id="theme_galaxy"] { background:radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 3px),linear-gradient(145deg,#17245e,#6546a7); }
+.cosmetic-preview[data-preview-id="theme_golden"],.cosmetic-preview[data-preview-id="frame_royal"] { background:linear-gradient(145deg,#473013,#e1ae4e); }
+.cosmetic-preview[data-preview-type="loaf"] { background:radial-gradient(circle,#fff6b055,transparent 65%),linear-gradient(145deg,#493522,#262842); }
+.cosmetic-preview[data-preview-type="aura"] { background:radial-gradient(circle at 50% 40%,#d1b4ff55,transparent 42%),linear-gradient(145deg,#25224e,#343048); }
+.cosmetic-preview[data-preview-type="frame"] { box-shadow:inset 0 0 0 3px #d1aa5880; }
+.cosmetic-copy { min-width:0; }
+.cosmetic-copy h3 { margin:1px 0 4px; font-size:.94rem; }
+.cosmetic-copy p { margin:0 0 5px; color:var(--muted); font-size:.74rem; line-height:1.35; }
+.cosmetic-copy small { color:var(--section-accent); font-size:.64rem; }
+.cosmetic-action { grid-column:2; justify-self:start; }
+.cosmetic-action .sprite-button { min-width:112px; min-height:36px; padding:5px 10px; font-size:.68rem; }
+
+@media (max-width:680px) {
+  .customization-showcase { grid-template-columns:54px minmax(0,1fr); gap:8px; padding:9px; }
+  .customization-showcase-loaf { width:50px; height:50px; }
+  .customization-showcase-loaf img { width:42px; height:42px; }
+  .customization-showcase > span { grid-column:2; }
+  .customization-filters { gap:4px; }
+  .customization-filters .sprite-button { min-width:0; min-height:36px; padding:5px 7px; font-size:.62rem; }
+  .customization-grid { grid-template-columns:minmax(0,1fr); gap:7px; }
+  .cosmetic-card { grid-template-columns:68px minmax(0,1fr); gap:6px 9px; padding:8px; }
+  .cosmetic-preview { min-height:74px; }
+  .cosmetic-preview img { width:48px; height:48px; }
+  .cosmetic-copy h3 { font-size:.86rem; }
+  .cosmetic-copy p { font-size:.7rem; }
+}
+
 /* Each non-bakery section gets its own saturated color family. The Bakery palette stays as-is. */
 .page:not([data-view="bakery"]) { --ink:#fffaff; --muted:#f5f1ff; --section-accent:#8de9ff; --card-a:#153b54ee; --card-b:#29254eee; }
 .page[data-view="buildings"] { --section-accent:#81dcff; --card-a:#123e61ed; --card-b:#273e62ed; background:linear-gradient(145deg,#102d49,#1a3852 55%,#262b4d); }

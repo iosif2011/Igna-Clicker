@@ -27,6 +27,7 @@
         <a id="page-tabs-bakery" href="#bakery" data-page="bakery" role="tab" aria-controls="page-bakery">Bakery</a><a id="page-tabs-buildings" href="#buildings" data-page="buildings" role="tab" aria-controls="page-buildings">Buildings</a>
         <a id="page-tabs-upgrades" href="#upgrades" data-page="upgrades" role="tab" aria-controls="page-upgrades">Upgrades</a><a id="page-tabs-garden" href="#garden" data-page="garden" role="tab" aria-controls="page-garden">Garden</a>
         <a id="page-tabs-market" href="#market" data-page="market" role="tab" aria-controls="page-market">Market</a><a id="page-tabs-workshop" href="#workshop" data-page="workshop" role="tab" aria-controls="page-workshop">Workshop</a>
+        <a id="page-tabs-stylelab" href="#stylelab" data-page="stylelab" role="tab" aria-controls="page-stylelab">Style Lab</a>
         <a id="page-tabs-casino" href="#casino" data-page="casino" role="tab" aria-controls="page-casino">Casino</a>
         <a id="page-tabs-spellbook" href="#spellbook" data-page="spellbook" role="tab" aria-controls="page-spellbook">Spellbook</a>
         <a id="page-tabs-achievements" href="#achievements" data-page="achievements" role="tab" aria-controls="page-achievements">Achievements</a><a id="page-tabs-ascension" href="#ascension" data-page="ascension" role="tab" aria-controls="page-ascension">Igna Land</a>
@@ -107,6 +108,24 @@
         <h3 class="workshop-section-title">Your components</h3><div class="component-list" id="component-list"></div>
         <h3 class="workshop-section-title">Blueprints</h3><div class="recipe-list" id="recipe-list"></div>
         <h3 class="workshop-section-title">Forged relics</h3><div class="relic-list" id="relic-list"></div>
+      </section>
+
+      <section class="page" id="page-stylelab" data-view="stylelab" role="tabpanel" aria-labelledby="page-tabs-stylelab" hidden>
+        <div class="page-heading"><div><p class="eyebrow">A VERY EXPENSIVE MAKEOVER</p><h2>Tsoureki Style Lab</h2></div><p>Spend tsoureki on game-wide color themes, loaf skins, click auras, and interface frames. Bought styles stay yours after ascension.</p></div>
+        <div class="stylelab-summary"><span>Available tsoureki <strong id="customization-wallet">0</strong></span><span>Cosmetics owned <strong id="customization-owned">0</strong></span><span>Lifetime spent <strong id="customization-spent">0</strong></span></div>
+        <section class="customization-showcase" aria-label="Your equipped style">
+          <div class="customization-showcase-loaf"><img id="customization-showcase-image" src="assets/clicker/tsoureki.png" alt="Current tsoureki style"></div>
+          <div><p class="eyebrow">CURRENT LOOK</p><h3 id="customization-showcase-title">Original Crust</h3><p id="customization-showcase-description">The classic bakery look.</p></div>
+          <span id="customization-showcase-count">0 styles equipped</span>
+        </section>
+        <div class="customization-filters" id="customization-filters" aria-label="Cosmetic categories">
+          <button class="sprite-button active" type="button" data-custom-filter="all">All</button>
+          <button class="sprite-button" type="button" data-custom-filter="theme">Game themes</button>
+          <button class="sprite-button" type="button" data-custom-filter="loaf">Loaf skins</button>
+          <button class="sprite-button" type="button" data-custom-filter="aura">Click auras</button>
+          <button class="sprite-button" type="button" data-custom-filter="frame">UI frames</button>
+        </div>
+        <div class="customization-grid" id="customization-list"></div>
       </section>
 
       <section class="page casino-page" id="page-casino" data-view="casino" role="tabpanel" aria-labelledby="page-tabs-casino" hidden>

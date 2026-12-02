@@ -14,8 +14,8 @@ let variables = await readFile(variablesFile, "utf8");
 if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+"[^"]+"/.test(gradle)) {
   throw new Error("Could not find Android app version settings in app/build.gradle");
 }
-gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 11");
-gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.8.0"');
+gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 12");
+gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.8.5"');
 if (!/com\.android\.tools\.build:gradle:[\d.]+/.test(rootGradle)) {
   throw new Error("Could not find Android Gradle Plugin version in build.gradle");
 }
@@ -42,4 +42,4 @@ await writeFile(variablesFile, variables);
 await mkdir(appJavaDir, { recursive: true });
 await copyFile(nativePluginFile, path.join(appJavaDir, "SaveFilePlugin.java"));
 await writeFile(path.join(appJavaDir, "MainActivity.java"), `package com.igna.tsourekiclicker;\n\nimport android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(SaveFilePlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n}\n`);
-console.log("Configured signed Android 1.8.0 (version code 11, API 36), save-file picker, and launcher icons.");
+console.log("Configured signed Android 1.8.5 (version code 12, API 36), save-file picker, and launcher icons.");
